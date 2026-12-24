@@ -1,0 +1,93 @@
+# Markdan — full technical reference
+
+Live: https://amiryxe.github.io/markdan/
+Source: https://github.com/amiryxe/markdan
+Short index: https://amiryxe.github.io/markdan/llms.txt
+
+## Problem
+
+Most Markdown editors assume left-to-right Latin text. When a document mixes Persian or Arabic with English, punctuation, numbers, parentheses, and table columns often jump to the wrong side. RTL tables are especially fragile: columns start on the wrong edge, and a cell that contains both Arabic/Persian and English becomes unreadable.
+
+Markdan treats direction as a document property, not as a side effect of the interface language.
+
+## How Markdan solves it
+
+- Document direction is Auto, RTL, or LTR, independent of the UI language.
+- In Auto mode, each Markdown block gets `dir="auto"` and `unicode-bidi: plaintext`.
+- Forced RTL or LTR applies one direction to the document while code stays LTR.
+- Tables inspect cell text. If the table is predominantly RTL, the table is `dir="rtl"` so columns start on the right.
+- Table cells use `dir="auto"` and `unicode-bidi: plaintext`, so mixed Persian/Arabic + English cells keep their internal order.
+- Logical alignments (`start` / `center` / `end`) map to physical left/right from the table direction.
+- Fenced code and inline code stay LTR and isolated from surrounding RTL text.
+- Persian ZWNJ (U+200C, نیم‌فاصله) is preserved. Insert it from the toolbar or with Ctrl+Shift+J.
+
+## Interface
+
+- UI languages: فارسی (`fa`), العربية (`ar`), English (`en`).
+- Persian and Arabic set `<html lang dir="rtl">`. English sets LTR chrome.
+- Document direction remains a separate Auto / RTL / LTR control.
+- Views: split, editor only, preview only, and focus mode.
+- Multiple documents live in `localStorage`. Autosave, search, rename, duplicate, and delete are local.
+
+## Markdown features
+
+- GitHub-flavored tables, task lists, strikethrough
+- Footnotes and callouts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`)
+- Fenced code with highlighting
+- Heading outline, find and replace, import `.md` / `.markdown` / `.txt`
+- Export Markdown, export HTML, copy Markdown, copy HTML, print / PDF
+
+## Fonts
+
+Default UI and body font: Vazirmatn variable, loaded eagerly from `next-persian-fonts`.
+
+Lazy-loaded when selected: Estedad, Sahel, Shabnam, Samim, IBM Plex Sans Arabic, Parastoo, Vazir Code.
+
+Latin options: System UI, Inter, Georgia. Mono options: Vazir Code, JetBrains Mono, system monospace.
+
+## Themes
+
+Light: Paper, Sepia, Sage.
+Dark: Midnight, Nordic, Rose dusk.
+
+## Keyboard shortcuts
+
+- Ctrl/Cmd+S: save
+- Ctrl/Cmd+F: find
+- Ctrl/Cmd+B: bold
+- Ctrl/Cmd+I: italic
+- Ctrl/Cmd+K: link
+- Ctrl/Cmd+Shift+J: insert ZWNJ
+- Escape: close dialogs or leave focus mode
+
+## Stack
+
+- Vite + React + TypeScript
+- CodeMirror 6 source editor with per-line direction
+- markdown-it preview sanitized with DOMPurify
+- `next-persian-fonts` for Persian/Arabic webfonts
+- Static build with `base: './'` for GitHub Pages project sites
+
+## Privacy
+
+Documents and settings stay in the browser (`localStorage`). There is no account and no server-side document store.
+
+## Local development
+
+```bash
+npm install
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
+
+## Deployment
+
+GitHub Pages workflow: `.github/workflows/deploy.yml`.
+Push to `main` or run the workflow manually. Pages source should be GitHub Actions.
+The published site is https://amiryxe.github.io/markdan/.
+
+## Name
+
+Markdan / مارکدان is a Markdown editor. In Persian the name playfully echoes گلدان, a flowerpot or vase. The mark is an M rising from a minimal pot.

@@ -1,3 +1,4 @@
+import { detectBrowserLang, isRtlUi, isUiLang } from './lang'
 import type { DirectionMode, DocumentRecord, Settings, ThemeId, UiLang } from './types'
 
 const DOCS_KEY = 'markdan.docs.v1'
@@ -31,11 +32,11 @@ export const DEFAULT_SETTINGS: Settings = {
 export function detectUiLang(): UiLang {
   try {
     const saved = localStorage.getItem(LANG_KEY)
-    if (saved === 'fa' || saved === 'en') return saved
+    if (isUiLang(saved)) return saved
   } catch {
     /* ignore */
   }
-  return navigator.language.toLowerCase().startsWith('fa') ? 'fa' : 'en'
+  return detectBrowserLang()
 }
 
 export function detectTheme(): ThemeId {
@@ -137,7 +138,7 @@ export function createDocument(partial: {
 export function applyChrome(lang: UiLang, theme: ThemeId): void {
   const root = document.documentElement
   root.lang = lang
-  root.dir = lang === 'fa' ? 'rtl' : 'ltr'
+  root.dir = isRtlUi(lang) ? 'rtl' : 'ltr'
   root.dataset.theme = theme
   root.style.colorScheme = theme === 'midnight' || theme === 'nordic' || theme === 'rose' ? 'dark' : 'light'
 }

@@ -1,4 +1,4 @@
-export type UiLang = 'fa' | 'en'
+export type UiLang = 'fa' | 'ar' | 'en'
 export type DirectionMode = 'auto' | 'rtl' | 'ltr'
 export type ViewMode = 'split' | 'editor' | 'preview'
 export type ThemeId = 'paper' | 'sepia' | 'sage' | 'midnight' | 'nordic' | 'rose'

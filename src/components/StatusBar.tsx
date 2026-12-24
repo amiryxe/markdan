@@ -1,4 +1,5 @@
 import type { DirectionMode, DocStats, UiLang } from '../lib/types'
+import { localeFor } from '../lib/lang'
 import { t } from '../i18n'
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 }
 
 export function StatusBar({ lang, stats, line, col, direction, saveState }: Props) {
-  const locale = lang === 'fa' ? 'fa-IR' : 'en-US'
+  const locale = localeFor(lang)
   const n = (value: number) => value.toLocaleString(locale)
   const saveLabel = saveState === 'saving' ? t(lang, 'saving') : saveState === 'error' ? t(lang, 'saveFailed') : t(lang, 'saved')
 

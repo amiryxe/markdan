@@ -1,4 +1,4 @@
-import { FONT_OPTIONS } from '../lib/fonts'
+import { FONT_OPTIONS, fontLabel } from '../lib/fonts'
 import type { DirectionMode, FontId, Settings, ThemeId, UiLang } from '../lib/types'
 import { t } from '../i18n'
 
@@ -35,7 +35,7 @@ export function SettingsPanel({ lang, settings, onChange, onClose, onWelcome }: 
           onClick={() => onChange({ [key]: font.id })}
           style={{ fontFamily: font.stack }}
         >
-          {lang === 'fa' ? font.labelFa : font.labelEn}
+          {fontLabel(font, lang)}
         </button>
       ))}
     </div>
@@ -50,6 +50,7 @@ export function SettingsPanel({ lang, settings, onChange, onClose, onWelcome }: 
           <label>{t(lang, 'language')}</label>
           <div className="seg">
             <button type="button" className={settings.uiLang === 'fa' ? 'active' : ''} onClick={() => onChange({ uiLang: 'fa' })}>فارسی</button>
+            <button type="button" className={settings.uiLang === 'ar' ? 'active' : ''} onClick={() => onChange({ uiLang: 'ar' })}>العربية</button>
             <button type="button" className={settings.uiLang === 'en' ? 'active' : ''} onClick={() => onChange({ uiLang: 'en' })}>English</button>
           </div>
         </div>

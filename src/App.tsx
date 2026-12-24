@@ -1,8 +1,10 @@
 import { redo, undo } from '@codemirror/commands'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import welcomeAr from './content/welcome.ar.md?raw'
 import welcomeEn from './content/welcome.en.md?raw'
 import welcomeFa from './content/welcome.fa.md?raw'
 import { FindBar } from './components/FindBar'
+import { IconMore, IconOutline, IconSettings, IconSidebar } from './components/icons'
 import { Logo } from './components/Logo'
 import { Outline } from './components/Outline'
 import { Preview } from './components/Preview'
@@ -32,6 +34,7 @@ import {
   insertZwnj,
 } from './lib/format'
 import { buildStandaloneHtml, copyText, downloadText, safeFilename } from './lib/export'
+import { isRtlUi, welcomeTitle } from './lib/lang'
 import { computeStats, titleFromContent } from './lib/stats'
 import {
   applyChrome,
@@ -47,7 +50,9 @@ import type { DirectionMode, DocumentRecord, OutlineItem, Settings, UiLang } fro
 import markdownCss from './styles/markdown.css?raw'
 
 function welcomeFor(lang: UiLang): string {
-  return lang === 'fa' ? welcomeFa : welcomeEn
+  if (lang === 'fa') return welcomeFa
+  if (lang === 'ar') return welcomeAr
+  return welcomeEn
 }
 
 function findMatches(source: string, query: string, matchCase: boolean): number[] {
@@ -71,7 +76,7 @@ export default function App() {
     const existing = loadDocuments()
     if (existing.length > 0) return existing
     const lang = loadSettings().uiLang
-    return [createDocument({ title: lang === 'fa' ? 'به مارکدان خوش آمدید' : 'Welcome to Markdan', content: welcomeFor(lang), direction: 'auto' })]
+    return [createDocument({ title: welcomeTitle(lang), content: welcomeFor(lang), direction: 'auto' })]
   })
   const [activeId, setActiveId] = useState(() => loadActiveId() ?? '')
   const [query, setQuery] = useState('')
@@ -135,7 +140,7 @@ export default function App() {
     applyChrome(settings.uiLang, settings.theme)
     applyTypography(settings)
     saveSettings(settings)
-    document.title = settings.uiLang === 'fa' ? 'مارکدان' : 'Markdan'
+    document.title = t(settings.uiLang, 'appName')
   }, [settings])
 
   useEffect(() => {
@@ -184,7 +189,7 @@ export default function App() {
 
   const openWelcome = () => {
     const doc = createDocument({
-      title: lang === 'fa' ? 'به مارکدان خوش آمدید' : 'Welcome to Markdan',
+      title: welcomeTitle(lang),
       content: welcomeFor(lang),
       direction: 'auto',
     })
@@ -316,7 +321,7 @@ export default function App() {
       const shell = document.querySelector('.editor-shell.split') as HTMLElement | null
       if (!shell) return
       const rect = shell.getBoundingClientRect()
-      const ratio = settings.uiLang === 'fa' ? (rect.right - event.clientX) / rect.width : (event.clientX - rect.left) / rect.width
+      const ratio = isRtlUi(settings.uiLang) ? (rect.right - event.clientX) / rect.width : (event.clientX - rect.left) / rect.width
       updateSettings({ splitRatio: Math.min(0.75, Math.max(0.25, ratio)) })
     }
     const up = () => setDragging(false)
@@ -356,7 +361,7 @@ export default function App() {
         </div>
       ) : (
         <header className="header">
-          <button type="button" className="icon-btn" title={t(lang, 'toggleSidebar')} onClick={() => updateSettings({ sidebarOpen: !settings.sidebarOpen, outlineOpen: window.innerWidth < 980 ? false : settings.outlineOpen })}>☰</button>
+          <button type="button" className="icon-btn" title={t(lang, 'toggleSidebar')} onClick={() => updateSettings({ sidebarOpen: !settings.sidebarOpen, outlineOpen: window.innerWidth < 980 ? false : settings.outlineOpen })}><IconSidebar /></button>
           <div className="brand">
             <Logo />
             <div>
@@ -371,13 +376,17 @@ export default function App() {
             aria-label={t(lang, 'rename')}
           />
           <div className="header-actions">
-            <button type="button" className="text-btn" onClick={() => updateSettings({ uiLang: lang === 'fa' ? 'en' : 'fa' })}>
-              {lang === 'fa' ? 'EN' : 'فا'}
-            </button>
-            <button type="button" className="icon-btn" title={t(lang, 'toggleOutline')} onClick={() => updateSettings({ outlineOpen: !settings.outlineOpen, sidebarOpen: window.innerWidth < 980 ? false : settings.sidebarOpen })}>☷</button>
+            <div className="seg lang-seg" role="group" aria-label={t(lang, 'language')}>
+              {(['fa', 'ar', 'en'] as UiLang[]).map((code) => (
+                <button key={code} type="button" className={lang === code ? 'active' : ''} onClick={() => updateSettings({ uiLang: code })}>
+                  {code === 'fa' ? 'فا' : code === 'ar' ? 'ع' : 'EN'}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="icon-btn" title={t(lang, 'toggleOutline')} onClick={() => updateSettings({ outlineOpen: !settings.outlineOpen, sidebarOpen: window.innerWidth < 980 ? false : settings.sidebarOpen })}><IconOutline /></button>
             <button type="button" className="text-btn zen-toggle" onClick={() => updateSettings({ zenMode: true })}>{t(lang, 'zen')}</button>
-            <button type="button" className="icon-btn" title={t(lang, 'more')} onClick={() => setMenuOpen((open) => !open)}>⋯</button>
-            <button type="button" className="icon-btn" title={t(lang, 'settings')} onClick={() => setSettingsOpen(true)}>⚙</button>
+            <button type="button" className="icon-btn" title={t(lang, 'more')} onClick={() => setMenuOpen((open) => !open)}><IconMore /></button>
+            <button type="button" className="icon-btn" title={t(lang, 'settings')} onClick={() => setSettingsOpen(true)}><IconSettings /></button>
           </div>
         </header>
       )}

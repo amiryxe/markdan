@@ -1,4 +1,4 @@
-import type { FontId } from './types'
+import type { FontId, UiLang } from './types'
 
 export interface FontOption {
   id: FontId
@@ -6,25 +6,32 @@ export interface FontOption {
   stack: string
   kind: 'persian' | 'latin' | 'mono'
   labelFa: string
+  labelAr: string
   labelEn: string
+}
+
+export function fontLabel(font: FontOption, lang: UiLang): string {
+  if (lang === 'fa') return font.labelFa
+  if (lang === 'ar') return font.labelAr
+  return font.labelEn
 }
 
 const VAZIR = `'Vazirmatn Variable', 'Vazirmatn', sans-serif`
 
 export const FONT_OPTIONS: FontOption[] = [
-  { id: 'vazirmatn', family: 'Vazirmatn Variable', stack: VAZIR, kind: 'persian', labelFa: 'وزیرمتن', labelEn: 'Vazirmatn' },
-  { id: 'estedad', family: 'Estedad', stack: `'Estedad', ${VAZIR}`, kind: 'persian', labelFa: 'استعداد', labelEn: 'Estedad' },
-  { id: 'sahel', family: 'Sahel', stack: `'Sahel', ${VAZIR}`, kind: 'persian', labelFa: 'ساحل', labelEn: 'Sahel' },
-  { id: 'shabnam', family: 'Shabnam', stack: `'Shabnam', ${VAZIR}`, kind: 'persian', labelFa: 'شبنم', labelEn: 'Shabnam' },
-  { id: 'samim', family: 'Samim', stack: `'Samim', ${VAZIR}`, kind: 'persian', labelFa: 'صمیم', labelEn: 'Samim' },
-  { id: 'ibm-plex', family: 'IBM Plex Sans Arabic', stack: `'IBM Plex Sans Arabic', ${VAZIR}`, kind: 'persian', labelFa: 'آی‌بی‌ام پلکس عربی', labelEn: 'IBM Plex Sans Arabic' },
-  { id: 'parastoo', family: 'Parastoo', stack: `'Parastoo', ${VAZIR}`, kind: 'persian', labelFa: 'پرستو', labelEn: 'Parastoo' },
-  { id: 'system', family: 'System UI', stack: `system-ui, 'Segoe UI', ${VAZIR}`, kind: 'latin', labelFa: 'سیستم', labelEn: 'System UI' },
-  { id: 'inter', family: 'Inter', stack: `Inter, 'Segoe UI', ${VAZIR}`, kind: 'latin', labelFa: 'اینتر / سنس', labelEn: 'Inter / clean sans' },
-  { id: 'georgia', family: 'Georgia', stack: `Georgia, 'Times New Roman', ${VAZIR}`, kind: 'latin', labelFa: 'جورجیا / سریف', labelEn: 'Georgia / serif' },
-  { id: 'vazir-code', family: 'Vazir Code', stack: `'Vazir Code', ui-monospace, 'Cascadia Code', monospace`, kind: 'mono', labelFa: 'وزیر کد', labelEn: 'Vazir Code' },
-  { id: 'jetbrains', family: 'JetBrains Mono', stack: `'JetBrains Mono', 'Vazir Code', ui-monospace, monospace`, kind: 'mono', labelFa: 'جت‌برینز مونو', labelEn: 'JetBrains Mono' },
-  { id: 'mono', family: 'System mono', stack: `ui-monospace, 'Cascadia Code', 'Vazir Code', monospace`, kind: 'mono', labelFa: 'مونو سیستم', labelEn: 'System mono' },
+  { id: 'vazirmatn', family: 'Vazirmatn Variable', stack: VAZIR, kind: 'persian', labelFa: 'وزیرمتن', labelAr: 'وزيرمتن', labelEn: 'Vazirmatn' },
+  { id: 'estedad', family: 'Estedad', stack: `'Estedad', ${VAZIR}`, kind: 'persian', labelFa: 'استعداد', labelAr: 'استعداد', labelEn: 'Estedad' },
+  { id: 'sahel', family: 'Sahel', stack: `'Sahel', ${VAZIR}`, kind: 'persian', labelFa: 'ساحل', labelAr: 'ساحل', labelEn: 'Sahel' },
+  { id: 'shabnam', family: 'Shabnam', stack: `'Shabnam', ${VAZIR}`, kind: 'persian', labelFa: 'شبنم', labelAr: 'شبنم', labelEn: 'Shabnam' },
+  { id: 'samim', family: 'Samim', stack: `'Samim', ${VAZIR}`, kind: 'persian', labelFa: 'صمیم', labelAr: 'صميم', labelEn: 'Samim' },
+  { id: 'ibm-plex', family: 'IBM Plex Sans Arabic', stack: `'IBM Plex Sans Arabic', ${VAZIR}`, kind: 'persian', labelFa: 'آی‌بی‌ام پلکس عربی', labelAr: 'آي بي إم بلكس العربية', labelEn: 'IBM Plex Sans Arabic' },
+  { id: 'parastoo', family: 'Parastoo', stack: `'Parastoo', ${VAZIR}`, kind: 'persian', labelFa: 'پرستو', labelAr: 'باراستو', labelEn: 'Parastoo' },
+  { id: 'system', family: 'System UI', stack: `system-ui, 'Segoe UI', ${VAZIR}`, kind: 'latin', labelFa: 'سیستم', labelAr: 'واجهة النظام', labelEn: 'System UI' },
+  { id: 'inter', family: 'Inter', stack: `Inter, 'Segoe UI', ${VAZIR}`, kind: 'latin', labelFa: 'اینتر / سنس', labelAr: 'إنتر', labelEn: 'Inter / clean sans' },
+  { id: 'georgia', family: 'Georgia', stack: `Georgia, 'Times New Roman', ${VAZIR}`, kind: 'latin', labelFa: 'جورجیا / سریف', labelAr: 'جورجيا', labelEn: 'Georgia / serif' },
+  { id: 'vazir-code', family: 'Vazir Code', stack: `'Vazir Code', ui-monospace, 'Cascadia Code', monospace`, kind: 'mono', labelFa: 'وزیر کد', labelAr: 'وزير كود', labelEn: 'Vazir Code' },
+  { id: 'jetbrains', family: 'JetBrains Mono', stack: `'JetBrains Mono', 'Vazir Code', ui-monospace, monospace`, kind: 'mono', labelFa: 'جت‌برینز مونو', labelAr: 'جت برينز مونو', labelEn: 'JetBrains Mono' },
+  { id: 'mono', family: 'System mono', stack: `ui-monospace, 'Cascadia Code', 'Vazir Code', monospace`, kind: 'mono', labelFa: 'مونو سیستم', labelAr: 'أحادي النظام', labelEn: 'System mono' },
 ]
 
 const loaders: Partial<Record<FontId, () => Promise<unknown>>> = {

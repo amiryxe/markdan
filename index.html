@@ -4,9 +4,57 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Markdan is a lightweight Markdown editor with first-class Persian, RTL, and mixed bidirectional text support." />
+    <title>Markdan · مارکدان — RTL Markdown editor for Persian, Arabic, and English</title>
+    <meta
+      name="description"
+      content="Markdan is a free, offline-first Markdown editor for Persian, Arabic, English, and mixed bidirectional text. RTL tables, per-block direction, and a trilingual FA/AR/EN interface."
+    />
+    <meta
+      name="keywords"
+      content="Markdan, مارکدان, ماركدان, Markdown editor, RTL Markdown, Persian Markdown, Arabic Markdown, bidirectional text, bidi, گلدان, ویرایشگر مارک‌داون, محرر ماركداون, RTL tables, GitHub Pages"
+    />
+    <meta name="author" content="Markdan" />
     <meta name="theme-color" content="#0F6E6B" />
-    <title>Markdan</title>
+    <meta name="application-name" content="Markdan" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://amiryxe.github.io/markdan/" />
+    <link rel="alternate" type="text/plain" href="./llms.txt" title="LLMs.txt" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Markdan" />
+    <meta property="og:title" content="Markdan · مارکدان — RTL Markdown editor" />
+    <meta
+      property="og:description"
+      content="A lightweight Markdown editor that keeps Persian, Arabic, English, and mixed RTL tables readable. Free, private, and ready for GitHub Pages."
+    />
+    <meta property="og:url" content="https://amiryxe.github.io/markdan/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="fa_IR" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Markdan · مارکدان — RTL Markdown editor" />
+    <meta
+      name="twitter:description"
+      content="Write Persian, Arabic, and English Markdown without scrambled direction or broken RTL tables."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["WebApplication", "SoftwareApplication"],
+        "name": "Markdan",
+        "alternateName": ["مارکدان", "ماركدان"],
+        "url": "https://amiryxe.github.io/markdan/",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "inLanguage": ["en", "fa", "ar"],
+        "description": "Markdan is a free Markdown editor for Persian, Arabic, English, and mixed bidirectional text, with RTL tables and a trilingual interface."
+      }
+    </script>
     <script>
       (function () {
         try {
@@ -14,15 +62,41 @@
           if (!theme) theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'paper';
           document.documentElement.dataset.theme = theme;
           var lang = localStorage.getItem('markdan-lang');
-          if (lang !== 'fa' && lang !== 'en') lang = navigator.language.toLowerCase().indexOf('fa') === 0 ? 'fa' : 'en';
+          if (lang !== 'fa' && lang !== 'ar' && lang !== 'en') {
+            var nav = navigator.language.toLowerCase();
+            lang = nav.indexOf('fa') === 0 ? 'fa' : nav.indexOf('ar') === 0 ? 'ar' : 'en';
+          }
           document.documentElement.lang = lang;
-          document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+          document.documentElement.dir = lang === 'fa' || lang === 'ar' ? 'rtl' : 'ltr';
           document.documentElement.style.colorScheme = theme === 'midnight' || theme === 'nordic' || theme === 'rose' ? 'dark' : 'light';
         } catch (e) {}
       })();
     </script>
   </head>
   <body>
+    <noscript>
+      <main>
+        <h1>Markdan · مارکدان · ماركدان</h1>
+        <p>
+          Markdan is a free, lightweight Markdown editor built for Persian, Arabic, English, and mixed bidirectional text.
+          Existing editors often scramble RTL paragraphs and RTL tables that mix Persian or Arabic with English.
+          Markdan keeps document direction independent of the interface language, detects each block automatically,
+          and renders RTL tables with mixed cells in a readable order.
+        </p>
+        <p>
+          مارکدان ویرایشگر مارک‌داون رایگان و سبک برای فارسی، عربی، انگلیسی و متن دوجهته است.
+          جهت سند از زبان رابط جدا است و جدول‌های راست‌به‌چپ با سلول‌های ترکیبی خوانا می‌مانند.
+        </p>
+        <p>
+          ماركدان محرر ماركداون مجاني وخفيف للعربية والفارسية والإنجليزية والنص ثنائي الاتجاه.
+          اتجاه المستند مستقل عن لغة الواجهة، وتبقى الجداول من اليمين إلى اليسار ذات الخلايا المختلطة واضحة.
+        </p>
+        <p>
+          Live app: <a href="https://amiryxe.github.io/markdan/">https://amiryxe.github.io/markdan/</a>.
+          JavaScript is required to edit documents in the browser.
+        </p>
+      </main>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

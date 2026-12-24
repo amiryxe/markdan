@@ -1,5 +1,17 @@
 import type { DirectionMode, UiLang, ViewMode } from '../lib/types'
 import { t } from '../i18n'
+import {
+  IconFind,
+  IconImage,
+  IconLink,
+  IconList,
+  IconNumbered,
+  IconQuote,
+  IconRedo,
+  IconTable,
+  IconTask,
+  IconUndo,
+} from './icons'
 
 interface Props {
   lang: UiLang
@@ -30,44 +42,44 @@ export function Toolbar(props: Props) {
   const { lang } = props
   return (
     <div className="toolbar" role="toolbar">
-      <button type="button" className="tool-btn" title={t(lang, 'undo')} onClick={props.onUndo}>↶</button>
-      <button type="button" className="tool-btn" title={t(lang, 'redo')} onClick={props.onRedo}>↷</button>
+      <button type="button" className="tool-btn" title={t(lang, 'undo')} onClick={props.onUndo}><IconUndo /></button>
+      <button type="button" className="tool-btn" title={t(lang, 'redo')} onClick={props.onRedo}><IconRedo /></button>
       <span className="tool-sep" />
-      <button type="button" className="tool-btn" title={t(lang, 'bold')} onClick={props.onBold}>B</button>
-      <button type="button" className="tool-btn" title={t(lang, 'italic')} onClick={props.onItalic}><i>I</i></button>
-      <button type="button" className="tool-btn" title={t(lang, 'strike')} onClick={props.onStrike}><s>S</s></button>
-      <button type="button" className="tool-btn" title={t(lang, 'heading')} onClick={props.onHeading}>H</button>
+      <button type="button" className="tool-btn mark" title={t(lang, 'bold')} onClick={props.onBold}>B</button>
+      <button type="button" className="tool-btn mark italic" title={t(lang, 'italic')} onClick={props.onItalic}>I</button>
+      <button type="button" className="tool-btn mark strike" title={t(lang, 'strike')} onClick={props.onStrike}>S</button>
+      <button type="button" className="tool-btn mark" title={t(lang, 'heading')} onClick={props.onHeading}>H</button>
       <span className="tool-sep" />
-      <button type="button" className="tool-btn" title={t(lang, 'link')} onClick={props.onLink}>🔗</button>
-      <button type="button" className="tool-btn" title={t(lang, 'image')} onClick={props.onImage}>🖼</button>
-      <button type="button" className="tool-btn" title={t(lang, 'inlineCode')} onClick={props.onInlineCode}>{'</>'}</button>
-      <button type="button" className="tool-btn" title={t(lang, 'codeBlock')} onClick={props.onCodeBlock}>{'{}'}</button>
-      <button type="button" className="tool-btn" title={t(lang, 'quote')} onClick={props.onQuote}>❝</button>
+      <button type="button" className="tool-btn" title={t(lang, 'link')} onClick={props.onLink}><IconLink /></button>
+      <button type="button" className="tool-btn" title={t(lang, 'image')} onClick={props.onImage}><IconImage /></button>
+      <button type="button" className="tool-btn code" title={t(lang, 'inlineCode')} onClick={props.onInlineCode}>{'</>'}</button>
+      <button type="button" className="tool-btn code" title={t(lang, 'codeBlock')} onClick={props.onCodeBlock}>{'{ }'}</button>
+      <button type="button" className="tool-btn" title={t(lang, 'quote')} onClick={props.onQuote}><IconQuote /></button>
       <span className="tool-sep" />
-      <button type="button" className="tool-btn" title={t(lang, 'ul')} onClick={props.onUl}>•</button>
-      <button type="button" className="tool-btn" title={t(lang, 'ol')} onClick={props.onOl}>1.</button>
-      <button type="button" className="tool-btn" title={t(lang, 'task')} onClick={props.onTask}>☑</button>
-      <button type="button" className="tool-btn" title={t(lang, 'table')} onClick={props.onTable}>▦</button>
-      <button type="button" className="tool-btn" title={`${t(lang, 'zwnj')} (${t(lang, 'shortcutZwnj')})`} onClick={props.onZwnj}>
-        {lang === 'fa' ? 'نیم‌فاصله' : 'ZWNJ'}
+      <button type="button" className="tool-btn" title={t(lang, 'ul')} onClick={props.onUl}><IconList /></button>
+      <button type="button" className="tool-btn" title={t(lang, 'ol')} onClick={props.onOl}><IconNumbered /></button>
+      <button type="button" className="tool-btn" title={t(lang, 'task')} onClick={props.onTask}><IconTask /></button>
+      <button type="button" className="tool-btn" title={t(lang, 'table')} onClick={props.onTable}><IconTable /></button>
+      <button type="button" className="tool-btn zwnj" title={`${t(lang, 'zwnj')} (${t(lang, 'shortcutZwnj')})`} onClick={props.onZwnj}>
+        {t(lang, 'zwnjShort')}
       </button>
       <span className="tool-sep" />
-      <div className="seg" aria-label={t(lang, 'direction')}>
+      <div className="seg" role="group" aria-label={t(lang, 'direction')}>
         {(['auto', 'rtl', 'ltr'] as DirectionMode[]).map((mode) => (
           <button key={mode} type="button" className={props.direction === mode ? 'active' : ''} onClick={() => props.onDirection(mode)}>
-            {t(lang, mode)}
+            {t(lang, `${mode}Short`)}
           </button>
         ))}
       </div>
       <span className="tool-sep" />
-      <div className="seg">
+      <div className="seg" role="group" aria-label={t(lang, 'split')}>
         {(['split', 'editor', 'preview'] as ViewMode[]).map((mode) => (
           <button key={mode} type="button" className={props.viewMode === mode ? 'active' : ''} onClick={() => props.onViewMode(mode)}>
-            {t(lang, mode)}
+            {t(lang, `${mode}Short`)}
           </button>
         ))}
       </div>
-      <button type="button" className="tool-btn" title={t(lang, 'find')} onClick={props.onFind}>⌕</button>
+      <button type="button" className="tool-btn" title={t(lang, 'find')} onClick={props.onFind}><IconFind /></button>
     </div>
   )
 }

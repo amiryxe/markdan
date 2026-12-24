@@ -2,7 +2,7 @@
   "name": "markdan",
   "private": true,
   "version": "1.0.0",
-  "description": "Markdan — a lightweight Markdown editor with first-class Persian, RTL, and bidirectional text support.",
+  "description": "Markdan — a lightweight Markdown editor with first-class Persian, Arabic, RTL, and bidirectional text support.",
   "type": "module",
   "scripts": {
     "dev": "vite",

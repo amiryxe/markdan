@@ -1,28 +1,83 @@
-# Markdan · مارکدان
+# Markdan · مارکدان · ماركدان
 
-**English** · A lightweight, free, web-based Markdown editor built for Persian, RTL, and mixed bidirectional text — without giving up a first-class English experience.
+**English** · A free, lightweight, offline-first Markdown editor for Persian, Arabic, English, and mixed bidirectional text.
 
-**فارسی** · ویرایشگر مارک‌داون سبک، رایگان و تحت وب با پشتیبانی درست از فارسی، راست‌به‌چپ و متن ترکیبی فارسی و انگلیسی.
+**فارسی** · ویرایشگر مارک‌داون رایگان، سبک و آفلاین برای فارسی، عربی، انگلیسی و متن دوجهته.
 
-## Why Markdan
+**Live app:** [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/)  
+**Source:** [https://github.com/amiryxe/markdan](https://github.com/amiryxe/markdan)  
+**AI / agent index:** [llms.txt](https://amiryxe.github.io/markdan/llms.txt) · [llms-full.txt](https://amiryxe.github.io/markdan/llms-full.txt)
 
-Most Markdown editors scramble mixed Persian + English text, especially inside tables. Markdan treats direction as a document concern:
+The name Markdan / مارکدان playfully echoes Persian **گلدان** (flowerpot / vase). The mark is an **M** rising from a minimal pot.
 
-- **Auto / RTL / LTR** document direction, independent of the interface language
-- Per-block `dir="auto"` and `unicode-bidi: plaintext`
-- RTL tables with `dir="auto"` cells so mixed Persian and English stay readable
-- Code fences and inline code stay LTR
-- Persian ZWNJ (نیم‌فاصله) is preserved, with a toolbar button and `Ctrl+Shift+J`
+## The problem
+
+Most Markdown editors are built around left-to-right Latin text. When a document mixes Persian or Arabic with English, several things break at once:
+
+- Neutral characters such as periods, commas, parentheses, and numbers jump to the wrong side of a sentence.
+- A Persian or Arabic paragraph that contains an English product name, URL, or code span becomes hard to scan.
+- **RTL tables** are the worst case. Columns start on the left, header alignment flips, and a cell that contains both `فارسی` / `العربية` and `English` is rendered in a scrambled order.
+- Switching the interface language often forces the document direction, so an English UI cannot comfortably edit an RTL document.
+
+Writers, students, and developers who work in Persian or Arabic end up fighting the editor instead of writing.
+
+## How Markdan solves it
+
+Markdan treats **document direction** as a first-class setting, separate from the interface language.
+
+| Concern | Markdan behavior |
+| --- | --- |
+| Interface language | فارسی, العربية, or English. Persian and Arabic chrome is RTL. |
+| Document direction | **Auto**, **RTL**, or **LTR**, independent of the UI language. |
+| Auto mode | Each block is detected on its own with `dir="auto"` and `unicode-bidi: plaintext`. |
+| Mixed paragraphs | Punctuation, numbers, and Latin runs stay in a readable order. |
+| RTL tables | A predominantly RTL table is laid out `dir="rtl"`, so columns start on the right. |
+| Mixed table cells | Each cell uses `dir="auto"` and plaintext bidi, so Persian/Arabic + English stay intact. |
+| Alignment | Logical `start` / `center` / `end` map to the correct physical edge from the table direction. |
+| Code | Inline code and fenced blocks stay LTR and isolated from surrounding RTL text. |
+| ZWNJ | Persian نیم‌فاصله (U+200C) is preserved. Insert it from the toolbar or `Ctrl+Shift+J`. |
+
+You can keep an English interface and write Persian, or use an Arabic interface and keep a document in Auto direction.
 
 ## Features
 
 - Split, editor-only, preview-only, and focus modes
-- GFM tables, task lists, footnotes, callouts, and fenced code
+- GFM tables, task lists, strikethrough, footnotes, and callouts
 - Multiple documents in `localStorage`, autosave, search, rename, duplicate, delete
-- Heading outline, find & replace, import/export, print / PDF
-- فارسی and English interface
-- Six color themes and curated Persian fonts from `next-persian-fonts`
-- Static Vite build, ready for GitHub Pages
+- Heading outline, find and replace, drag-and-drop import
+- Export Markdown, export HTML, copy Markdown, copy HTML, print / PDF
+- Trilingual UI: فارسی · العربية · English
+- Six themes: Paper, Sepia, Sage, Midnight, Nordic, Rose dusk
+- Curated Persian and Arabic fonts from [`next-persian-fonts`](https://www.npmjs.com/package/next-persian-fonts)
+- Static Vite build for GitHub Pages and any static host
+
+## Fonts
+
+The default face is **Vazirmatn** (variable), loaded on first paint.
+
+These faces load only when selected, so the first visit stays light:
+
+- Estedad, Sahel, Shabnam, Samim, Parastoo
+- IBM Plex Sans Arabic
+- Vazir Code
+
+Latin choices include System UI, Inter, and Georgia. Code can use Vazir Code, JetBrains Mono, or the system monospace stack.
+
+## Keyboard shortcuts
+
+| Action | Shortcut |
+| --- | --- |
+| Save | `Ctrl/Cmd+S` |
+| Find | `Ctrl/Cmd+F` |
+| Bold | `Ctrl/Cmd+B` |
+| Italic | `Ctrl/Cmd+I` |
+| Link | `Ctrl/Cmd+K` |
+| Insert ZWNJ | `Ctrl/Cmd+Shift+J` |
+| Close dialogs / leave focus | `Escape` |
+
+## Privacy
+
+Markdan is offline-first. Documents and settings stay in this browser’s `localStorage`. There is no account, no analytics requirement, and no server that stores your writing.
 
 ## Run locally
 
@@ -34,25 +89,38 @@ npm run dev
 Then open the URL Vite prints.
 
 ```bash
+npm run lint
 npm run build
 npm run preview
 ```
 
 ## Deploy to GitHub Pages
 
-The app is a static SPA. `vite.config.ts` uses `base: './'` (or `VITE_BASE_PATH`) so it works on a project site such as `https://<user>.github.io/<repo>/`.
+The published site is [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/).
+
+`vite.config.ts` uses `base: './'` (or `VITE_BASE_PATH`) so assets resolve on a project site such as `https://<user>.github.io/<repo>/`.
 
 1. Push this repository to GitHub.
 2. In **Settings → Pages**, set the source to **GitHub Actions**.
-3. The workflow in `.github/workflows/deploy.yml` builds and publishes `dist/`.
+3. The workflow in `.github/workflows/deploy.yml` builds and publishes `dist/` on pushes to `main`, and can also be run manually.
 
 You can also upload the `dist/` folder to any static host.
 
-## فونت‌ها و جهت متن
+## فارسی — چرا مارکدان؟
 
-قلم پیش‌فرض وزیرمتن است. قلم‌های استعداد، ساحل، شبنم، صمیم، پرستو، آی‌بی‌ام پلکس عربی و وزیر کد فقط وقتی انتخاب شوند بارگذاری می‌شوند تا صفحه اول سبک بماند.
+بیشتر ویرایشگرهای مارک‌داون برای متن لاتین چپ‌به‌راست ساخته شده‌اند. وقتی فارسی یا عربی با انگلیسی مخلوط می‌شود، نقطه‌گذاری، عدد، پرانتز و به‌ویژه **جدول راست‌به‌چپ** به‌هم می‌ریزد. سلول ترکیبی فارسی/عربی + English اغلب ناخوانا می‌شود.
 
-جهت سند از زبان رابط جدا است: می‌توانید رابط انگلیسی داشته باشید و فارسی بنویسید، یا برعکس.
+مارکدان جهت سند را از زبان رابط جدا می‌کند:
+
+- رابط سه‌زبانه: فارسی، العربية، English
+- جهت سند: خودکار، راست‌به‌چپ، چپ‌به‌راست
+- جدول RTL با ستون‌هایی که از راست شروع می‌شوند و سلول‌های ترکیبی خوانا
+- قلم پیش‌فرض وزیرمتن؛ قلم‌های دیگر فقط هنگام انتخاب بارگذاری می‌شوند
+- ذخیره محلی در مرورگر، بدون حساب کاربری
+
+نشانی زنده: [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/)
+
+برای اجرای محلی `npm install` و سپس `npm run dev` را اجرا کنید. برای انتشار، منبع GitHub Pages را روی GitHub Actions بگذارید تا گردش‌کار `.github/workflows/deploy.yml` خروجی `dist/` را منتشر کند.
 
 ## License
 

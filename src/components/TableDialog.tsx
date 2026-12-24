@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { UiLang } from '../lib/types'
+import { isRtlUi } from '../lib/lang'
 import { t } from '../i18n'
 
 interface Props {
@@ -17,7 +18,7 @@ export function TableDialog({ lang, rtl, onInsert, onClose }: Props) {
 
   return (
     <div className="overlay" onClick={onClose}>
-      <div className="modal" onClick={(event) => event.stopPropagation()} dir={lang === 'fa' ? 'rtl' : 'ltr'}>
+      <div className="modal" onClick={(event) => event.stopPropagation()} dir={isRtlUi(lang) ? 'rtl' : 'ltr'}>
         <h2>{t(lang, 'table')}</h2>
         <div className="field">
           <label>{t(lang, 'tableRows')}</label>
@@ -39,7 +40,7 @@ export function TableDialog({ lang, rtl, onInsert, onClose }: Props) {
             <option value="end">{t(lang, 'alignEnd')}</option>
           </select>
         </div>
-        <p className="muted">{rtl ? (lang === 'fa' ? 'جدول با جهت راست‌به‌چپ ساخته می‌شود.' : 'The table will be inserted for an RTL document.') : null}</p>
+        <p className="muted">{rtl ? t(lang, 'tableRtlHint') : null}</p>
         <div className="header-actions">
           <button type="button" className="text-btn" onClick={onClose}>{t(lang, 'cancel')}</button>
           <button type="button" className="text-btn" onClick={() => onInsert({ rows, cols, header, align })}>{t(lang, 'insert')}</button>

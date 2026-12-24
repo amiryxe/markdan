@@ -1,0 +1,16 @@
+# Markdan
+
+> Free, offline-first Markdown editor for Persian, Arabic, English, and mixed bidirectional text. RTL tables with mixed cells stay readable. Interface languages: فارسی, العربية, English.
+
+Live app: https://amiryxe.github.io/markdan/
+Source: https://github.com/amiryxe/markdan
+
+## Docs
+
+- [Full technical reference](https://amiryxe.github.io/markdan/llms-full.txt): Problem statement, bidi/RTL handling, tables, stack, fonts, themes, shortcuts, exports, and deployment
+- [README](https://github.com/amiryxe/markdan/blob/main/README.md): English and Persian overview, local development, and GitHub Pages
+- [Sitemap](https://amiryxe.github.io/markdan/sitemap.xml): Canonical public URL
+
+## App
+
+- [Markdan editor](https://amiryxe.github.io/markdan/): Browser Markdown editor with split view, preview, themes, and local storage

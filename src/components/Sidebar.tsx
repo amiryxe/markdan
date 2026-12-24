@@ -1,4 +1,5 @@
 import type { DocumentRecord, UiLang } from '../lib/types'
+import { localeFor } from '../lib/lang'
 import { t } from '../i18n'
 
 interface Props {
@@ -37,7 +38,7 @@ export function Sidebar({ lang, docs, activeId, query, onQuery, onSelect, onCrea
                 {doc.title}
               </button>
               <div>
-                <small>{new Date(doc.updatedAt).toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-US')}</small>
+                <small>{new Date(doc.updatedAt).toLocaleString(localeFor(lang))}</small>
               </div>
             </div>
             <div className="doc-actions">
