@@ -46,6 +46,8 @@ You can keep an English interface and write Persian, or use an Arabic interface 
 - Multiple documents in `localStorage`, autosave, search, rename, duplicate, delete
 - Heading outline, find and replace, drag-and-drop import
 - Export Markdown, export HTML, copy Markdown, copy HTML, print / PDF
+- Client-side share links (`#z=` compressed, `#text=` / `#md=` plain) that never leave the browser hash
+- Smart Prompt and a zero-dependency MCP server so an AI chat can answer “open in Markdan” / «ببر به مارکدان» / «افتحه في ماركدان» with a clickable link
 - Trilingual UI: فارسی · العربية · English
 - Six themes: Paper, Sepia, Sage, Midnight, Nordic, Rose dusk
 - Curated Persian and Arabic fonts from [`next-persian-fonts`](https://www.npmjs.com/package/next-persian-fonts)
@@ -75,9 +77,28 @@ Latin choices include System UI, Inter, and Georgia. Code can use Vazir Code, Je
 | Insert ZWNJ | `Ctrl/Cmd+Shift+J` |
 | Close dialogs / leave focus | `Escape` |
 
+## Share links and AI
+
+Markdan can open a document from the URL hash. Hash fragments are not sent to GitHub Pages or any other server.
+
+- `#z=<base64url>` — raw deflate (`deflate-raw`) of the Markdown, encoded as URL-safe Base64
+- `#text=<encoded>` or `#md=<encoded>` — `encodeURIComponent` Markdown, easy for any chat model to build
+- Optional `&t=<title>` and `&dir=auto|rtl|ltr`
+
+**Share link** in the header compresses the current document into a `#z=` URL, copies it, and reports the link length. Very long URLs can fail in Safari or some chat apps.
+
+**AI & MCP** opens two tabs:
+
+1. **Smart Prompt** — paste into ChatGPT, Claude, Grok, or another chat. Then say “open in Markdan”, «ببر به مارکدان», or «افتحه في ماركدان» and the model should return a `#text=` link.
+2. **MCP Server** — copy the config for the stdio server in [`mcp/`](mcp/README.md). The `create_markdan_link` tool builds compressed `#z=` links with zero server storage.
+
+```bash
+node mcp/bin/markdan-mcp.mjs
+```
+
 ## Privacy
 
-Markdan is offline-first. Documents and settings stay in this browser’s `localStorage`. There is no account, no analytics requirement, and no server that stores your writing.
+Markdan is offline-first. Documents and settings stay in this browser’s `localStorage`. Share links keep the Markdown in the URL hash. There is no account, no analytics requirement, and no server that stores your writing.
 
 ## Run locally
 
@@ -117,6 +138,8 @@ You can also upload the `dist/` folder to any static host.
 - جدول RTL با ستون‌هایی که از راست شروع می‌شوند و سلول‌های ترکیبی خوانا
 - قلم پیش‌فرض وزیرمتن؛ قلم‌های دیگر فقط هنگام انتخاب بارگذاری می‌شوند
 - ذخیره محلی در مرورگر، بدون حساب کاربری
+- پیوند اشتراک در hash نشانی (`#z=` و `#text=`) بدون ارسال سند به سرور
+- دستور هوشمند و سرور MCP تا با گفتن «ببر به مارکدان» پیوند قابل کلیک بگیرید
 
 نشانی زنده: [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/)
 

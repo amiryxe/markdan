@@ -123,6 +123,22 @@ export const en = {
   shortcutZwnj: 'Ctrl+Shift+J',
   aboutDir: 'Document direction is independent of the interface language.',
   printHint: 'Use the browser print dialog to save as PDF.',
+  shareLink: 'Share link',
+  shareCopied: 'Share link copied',
+  shareFailed: 'Could not create a share link',
+  shareImported: 'Shared document opened',
+  shareInvalid: 'This Markdan link could not be opened',
+  sharedDoc: 'Shared document',
+  shareSize: 'Link length',
+  shareCompat: 'The document stays in the URL hash and is never uploaded. Very long links can fail in Safari or some chat apps; compressed #z= links are shorter.',
+  aiMcp: 'AI & MCP',
+  smartPrompt: 'Smart Prompt',
+  mcpServer: 'MCP Server',
+  smartPromptHint: 'Paste this prompt into ChatGPT, Claude, Grok, or another chat so “open in Markdan” returns a clickable link.',
+  copyPrompt: 'Copy prompt',
+  copyConfig: 'Copy MCP config',
+  promptCopied: 'Prompt copied',
+  configCopied: 'MCP config copied',
 } as const
 
 export type MessageKey = keyof typeof en

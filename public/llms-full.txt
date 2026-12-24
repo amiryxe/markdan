@@ -28,6 +28,7 @@ Markdan treats direction as a document property, not as a side effect of the int
 - Document direction remains a separate Auto / RTL / LTR control.
 - Views: split, editor only, preview only, and focus mode.
 - Multiple documents live in `localStorage`. Autosave, search, rename, duplicate, and delete are local.
+- Share links open a new local document from the URL hash and then clear the hash so a reload does not duplicate it.
 
 ## Markdown features
 
@@ -68,9 +69,37 @@ Dark: Midnight, Nordic, Rose dusk.
 - `next-persian-fonts` for Persian/Arabic webfonts
 - Static build with `base: './'` for GitHub Pages project sites
 
+## Share links
+
+Hash fragments never leave the browser.
+
+- `#z=<base64url>`: Markdown compressed with raw deflate (`deflate-raw` / `zlib.deflateRawSync`) and encoded as URL-safe Base64 (`-`, `_`, no padding).
+- `#text=<encoded>` and `#md=<encoded>`: `encodeURIComponent` Markdown for prompt-only AI links.
+- Optional hash params: `&t=<title>` and `&dir=auto|rtl|ltr`.
+- On open, Markdan creates a new local document, selects it, shows a toast, and clears the hash with `history.replaceState`.
+- Title comes from `&t=`, otherwise the first `# ` heading, otherwise a localized default.
+- Direction comes from `&dir=`, otherwise `auto`.
+
+The in-app **Share link** action builds a compressed `#z=` URL from `location.origin + location.pathname`.
+
+## Smart Prompt and MCP
+
+The **AI & MCP** modal has a copyable Smart Prompt in Persian, Arabic, and English. After pasting it, phrases such as “open in Markdan”, «ببر به مارکدان», or «افتحه في ماركدان» should produce a clickable `https://amiryxe.github.io/markdan/#text=...` link.
+
+The repository also ships a zero-dependency stdio MCP server in `mcp/`:
+
+```bash
+node mcp/bin/markdan-mcp.mjs
+```
+
+- Tool `create_markdan_link`: `{ markdown, title?, dir?, baseUrl? }` → compressed `#z=` URL plus byte counts and Safari/Chrome length checks. Default `baseUrl` is `https://amiryxe.github.io/markdan/`.
+- Prompt `open_in_markdan`: tells the assistant to call `create_markdan_link` and return the clickable link.
+
+See `mcp/README.md` for Cursor and Claude Desktop config.
+
 ## Privacy
 
-Documents and settings stay in the browser (`localStorage`). There is no account and no server-side document store.
+Documents and settings stay in the browser (`localStorage`). Share links keep Markdown in the URL hash. There is no account and no server-side document store.
 
 ## Local development
 

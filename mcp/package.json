@@ -1,0 +1,13 @@
+{
+  "name": "markdan-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency stdio MCP server that turns Markdown into client-side Markdan share links.",
+  "type": "module",
+  "bin": {
+    "markdan-mcp": "./bin/markdan-mcp.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

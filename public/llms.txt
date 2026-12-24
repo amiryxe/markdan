@@ -1,16 +1,17 @@
 # Markdan
 
-> Free, offline-first Markdown editor for Persian, Arabic, English, and mixed bidirectional text. RTL tables with mixed cells stay readable. Interface languages: فارسی, العربية, English.
+> Free, offline-first Markdown editor for Persian, Arabic, English, and mixed bidirectional text. RTL tables with mixed cells stay readable. Interface languages: فارسی, العربية, English. Documents can open from a client-side URL hash (`#z=` or `#text=`).
 
 Live app: https://amiryxe.github.io/markdan/
 Source: https://github.com/amiryxe/markdan
 
 ## Docs
 
-- [Full technical reference](https://amiryxe.github.io/markdan/llms-full.txt): Problem statement, bidi/RTL handling, tables, stack, fonts, themes, shortcuts, exports, and deployment
+- [Full technical reference](https://amiryxe.github.io/markdan/llms-full.txt): Problem statement, bidi/RTL handling, tables, share links, Smart Prompt, MCP server, stack, fonts, themes, shortcuts, exports, and deployment
 - [README](https://github.com/amiryxe/markdan/blob/main/README.md): English and Persian overview, local development, and GitHub Pages
+- [MCP server](https://github.com/amiryxe/markdan/blob/main/mcp/README.md): Zero-dependency stdio server for `create_markdan_link`
 - [Sitemap](https://amiryxe.github.io/markdan/sitemap.xml): Canonical public URL
 
 ## App
 
-- [Markdan editor](https://amiryxe.github.io/markdan/): Browser Markdown editor with split view, preview, themes, and local storage
+- [Markdan editor](https://amiryxe.github.io/markdan/): Browser Markdown editor with split view, preview, themes, local storage, and hash share links

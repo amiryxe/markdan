@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import welcomeAr from './content/welcome.ar.md?raw'
 import welcomeEn from './content/welcome.en.md?raw'
 import welcomeFa from './content/welcome.fa.md?raw'
+import { AiMcpModal } from './components/AiMcpModal'
 import { FindBar } from './components/FindBar'
 import { IconMore, IconOutline, IconSettings, IconSidebar } from './components/icons'
 import { Logo } from './components/Logo'
@@ -35,6 +36,7 @@ import {
 } from './lib/format'
 import { buildStandaloneHtml, copyText, downloadText, safeFilename } from './lib/export'
 import { isRtlUi, welcomeTitle } from './lib/lang'
+import { buildCompressedShareUrl, clearShareHash, decodeShareHash, isShareHash, titleFromShare } from './lib/share'
 import { computeStats, titleFromContent } from './lib/stats'
 import {
   applyChrome,
@@ -84,6 +86,7 @@ export default function App() {
   const [cursor, setCursor] = useState({ line: 1, col: 1 })
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saved')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [aiOpen, setAiOpen] = useState(false)
   const [tableOpen, setTableOpen] = useState(false)
   const [findOpen, setFindOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -104,9 +107,9 @@ export default function App() {
   const stats = useMemo(() => computeStats(active?.content ?? ''), [active?.content])
   const matches = useMemo(() => findMatches(active?.content ?? '', findQuery, matchCase), [active?.content, findQuery, matchCase])
 
-  const showToast = (message: string) => {
+  const showToast = (message: string, ms = 1800) => {
     setToast(message)
-    window.setTimeout(() => setToast(''), 1800)
+    window.setTimeout(() => setToast(''), ms)
   }
 
   const updateSettings = (patch: Partial<Settings>) => {
@@ -150,6 +153,31 @@ export default function App() {
   useEffect(() => {
     if (active) saveActiveId(active.id)
   }, [active])
+
+  useEffect(() => {
+    const importFromHash = () => {
+      const hash = window.location.hash
+      if (!isShareHash(hash)) return
+      clearShareHash()
+      void decodeShareHash(hash)
+        .then((payload) => {
+          const doc = createDocument({
+            title: titleFromShare(payload.markdown, payload.title, t(lang, 'sharedDoc')),
+            content: payload.markdown,
+            direction: payload.dir,
+          })
+          setDocs((prev) => [doc, ...prev])
+          setActiveId(doc.id)
+          showToast(t(lang, 'shareImported'))
+        })
+        .catch(() => {
+          showToast(t(lang, 'shareInvalid'), 2800)
+        })
+    }
+    importFromHash()
+    window.addEventListener('hashchange', importFromHash)
+    return () => window.removeEventListener('hashchange', importFromHash)
+  }, [lang])
 
   useEffect(() => {
     if (saveTimer.current) window.clearTimeout(saveTimer.current)
@@ -281,6 +309,7 @@ export default function App() {
       }
       if (event.key === 'Escape') {
         setSettingsOpen(false)
+        setAiOpen(false)
         setTableOpen(false)
         setFindOpen(false)
         setMenuOpen(false)
@@ -339,6 +368,16 @@ export default function App() {
   const showPreview = settings.viewMode !== 'editor'
   const split = settings.viewMode === 'split'
 
+  const shareCurrent = async () => {
+    try {
+      const result = await buildCompressedShareUrl(active.content, { title: active.title, dir: active.direction })
+      await copyText(result.url)
+      showToast(`${t(lang, 'shareCopied')} · ${t(lang, 'shareSize')}: ${result.length}. ${t(lang, 'shareCompat')}`, 4200)
+    } catch {
+      showToast(t(lang, 'shareFailed'), 2800)
+    }
+  }
+
   const exportHtml = () => {
     const preview = document.querySelector('.markdown-body')
     const html = buildStandaloneHtml({
@@ -385,6 +424,8 @@ export default function App() {
             </div>
             <button type="button" className="icon-btn" title={t(lang, 'toggleOutline')} onClick={() => updateSettings({ outlineOpen: !settings.outlineOpen, sidebarOpen: window.innerWidth < 980 ? false : settings.sidebarOpen })}><IconOutline /></button>
             <button type="button" className="text-btn zen-toggle" onClick={() => updateSettings({ zenMode: true })}>{t(lang, 'zen')}</button>
+            <button type="button" className="text-btn share-toggle" onClick={() => void shareCurrent()}>{t(lang, 'shareLink')}</button>
+            <button type="button" className="text-btn ai-toggle" onClick={() => setAiOpen(true)}>{t(lang, 'aiMcp')}</button>
             <button type="button" className="icon-btn" title={t(lang, 'more')} onClick={() => setMenuOpen((open) => !open)}><IconMore /></button>
             <button type="button" className="icon-btn" title={t(lang, 'settings')} onClick={() => setSettingsOpen(true)}><IconSettings /></button>
           </div>
@@ -523,6 +564,8 @@ export default function App() {
 
       {menuOpen ? (
         <div className="menu">
+          <button type="button" onClick={() => { void shareCurrent(); setMenuOpen(false) }}>{t(lang, 'shareLink')}</button>
+          <button type="button" onClick={() => { setAiOpen(true); setMenuOpen(false) }}>{t(lang, 'aiMcp')}</button>
           <button type="button" onClick={() => { fileRef.current?.click(); setMenuOpen(false) }}>{t(lang, 'import')}</button>
           <button type="button" onClick={() => { downloadText(safeFilename(active.title, 'md'), active.content, 'text/markdown'); setMenuOpen(false) }}>{t(lang, 'exportMd')}</button>
           <button type="button" onClick={() => { exportHtml(); setMenuOpen(false) }}>{t(lang, 'exportHtml')}</button>
@@ -532,6 +575,8 @@ export default function App() {
           <button type="button" onClick={() => { openWelcome(); setMenuOpen(false) }}>{t(lang, 'welcomeGuide')}</button>
         </div>
       ) : null}
+
+      {aiOpen ? <AiMcpModal lang={lang} onClose={() => setAiOpen(false)} onCopied={(message) => showToast(message)} /> : null}
 
       {settingsOpen ? (
         <SettingsPanel

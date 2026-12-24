@@ -455,6 +455,34 @@ html:is([lang='fa'], [lang='ar']) .pane-head {
   padding: 16px;
 }
 
+.ai-modal {
+  width: min(640px, 100%);
+}
+
+.ai-pane {
+  display: grid;
+  gap: 10px;
+  margin-block: 12px;
+}
+
+.copy-block {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--code-font);
+  font-size: 12px;
+  line-height: 1.55;
+  max-height: 42vh;
+  overflow: auto;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
 .settings h2, .modal h2 { margin: 0 0 12px; font-size: 18px; }
 
 .field {
@@ -522,6 +550,7 @@ html:is([lang='fa'], [lang='ar']) .pane-head {
   position: fixed;
   inset-inline-end: 16px;
   bottom: 44px;
+  max-width: min(420px, calc(100vw - 32px));
   background: var(--text);
   color: var(--bg);
   padding: 8px 12px;
@@ -576,7 +605,7 @@ html:is([lang='fa'], [lang='ar']) .pane-head {
   .brand strong { font-size: 14px; }
   .doc-title { font-size: 13px; }
   .header-actions .text-btn { padding-inline: 6px; }
-  .zen-toggle { display: none; }
+  .zen-toggle, .share-toggle, .ai-toggle { display: none; }
   .toolbar { flex-wrap: wrap; overflow: visible; row-gap: 4px; padding-block: 4px; }
   .status-group:last-child { display: none; }
 }
