@@ -1,6 +1,7 @@
 export type UiLang = 'fa' | 'ar' | 'en'
 export type DirectionMode = 'auto' | 'rtl' | 'ltr'
-export type ViewMode = 'split' | 'editor' | 'preview'
+export type ViewMode = 'split' | 'editor' | 'preview' | 'live'
+export type FontWeight = 300 | 400 | 500
 export type ThemeId = 'paper' | 'sepia' | 'sage' | 'midnight' | 'nordic' | 'rose'
 
 export type FontId =
@@ -35,6 +36,7 @@ export interface Settings {
   previewFont: FontId
   codeFont: FontId
   fontSize: number
+  fontWeight: FontWeight
   lineHeight: number
   contentMaxWidth: number
   wordWrap: boolean

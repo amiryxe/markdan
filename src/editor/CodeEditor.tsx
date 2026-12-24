@@ -113,7 +113,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEdito
           }),
           EditorView.theme({
             '&': { height: '100%', backgroundColor: 'transparent', color: 'var(--text)' },
-            '.cm-content': { caretColor: 'var(--accent)', color: 'var(--text)' },
+            '.cm-content': { caretColor: 'var(--accent)', color: 'var(--text)', fontWeight: 'var(--editor-font-weight)' },
             '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--accent)' },
             '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': {
               backgroundColor: 'color-mix(in srgb, var(--accent) 28%, transparent) !important',

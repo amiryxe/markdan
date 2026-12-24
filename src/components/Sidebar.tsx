@@ -1,6 +1,7 @@
 import type { DocumentRecord, UiLang } from '../lib/types'
 import { localeFor } from '../lib/lang'
 import { t } from '../i18n'
+import { IconTrash } from './icons'
 
 interface Props {
   lang: UiLang
@@ -49,8 +50,8 @@ export function Sidebar({ lang, docs, activeId, query, collapsed = false, onQuer
               <button type="button" className="icon-btn" title={t(lang, 'duplicate')} onClick={() => onDuplicate(doc.id)}>
                 ⧉
               </button>
-              <button type="button" className="icon-btn" title={t(lang, 'delete')} onClick={() => onDelete(doc.id)}>
-                ⌫
+              <button type="button" className="icon-btn danger-btn" title={t(lang, 'delete')} aria-label={t(lang, 'delete')} onClick={() => onDelete(doc.id)}>
+                <IconTrash />
               </button>
             </div>
           </div>

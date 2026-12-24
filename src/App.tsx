@@ -5,10 +5,11 @@ import welcomeEn from './content/welcome.en.md?raw'
 import welcomeFa from './content/welcome.fa.md?raw'
 import { AiMcpModal } from './components/AiMcpModal'
 import { FindBar } from './components/FindBar'
-import { IconMore, IconOutline, IconSettings, IconSidebar } from './components/icons'
+import { IconMore, IconOutline, IconPencil, IconSettings, IconSidebar } from './components/icons'
 import { LanguageMenu } from './components/LanguageMenu'
 import { Logo } from './components/Logo'
 import { Outline } from './components/Outline'
+import { LivePreview } from './components/LivePreview'
 import { Preview } from './components/Preview'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Sidebar } from './components/Sidebar'
@@ -38,6 +39,7 @@ import {
 import { buildStandaloneHtml, copyText, downloadText, safeFilename } from './lib/export'
 import { isRtlUi, welcomeTitle } from './lib/lang'
 import { buildCompressedShareUrl, clearShareHash, decodeShareHash, isShareHash, titleFromShare } from './lib/share'
+import { renderMarkdown } from './lib/markdown'
 import { computeStats, titleFromContent } from './lib/stats'
 import {
   applyChrome,
@@ -96,6 +98,9 @@ export default function App() {
   const [matchCase, setMatchCase] = useState(false)
   const [matchIndex, setMatchIndex] = useState(0)
   const [toast, setToast] = useState('')
+  const [titleDraft, setTitleDraft] = useState('')
+  const [titleEditing, setTitleEditing] = useState(false)
+  const titleSnapshot = useRef('')
   const [dragging, setDragging] = useState(false)
   const [dropActive, setDropActive] = useState(false)
   const [previewRatio, setPreviewRatio] = useState<number | null>(null)
@@ -365,8 +370,9 @@ export default function App() {
 
   if (!active) return null
 
-  const showEditor = settings.viewMode !== 'preview'
-  const showPreview = settings.viewMode !== 'editor'
+  const showEditor = settings.viewMode === 'split' || settings.viewMode === 'editor'
+  const showPreview = settings.viewMode === 'split' || settings.viewMode === 'preview'
+  const showLive = settings.viewMode === 'live'
   const split = settings.viewMode === 'split'
 
   const shareCurrent = async () => {
@@ -380,10 +386,9 @@ export default function App() {
   }
 
   const exportHtml = () => {
-    const preview = document.querySelector('.markdown-body')
     const html = buildStandaloneHtml({
       title: active.title,
-      bodyHtml: preview?.innerHTML ?? '',
+      bodyHtml: renderMarkdown(active.content, active.direction).html,
       settings,
       direction: active.direction,
       markdownCss,
@@ -419,12 +424,42 @@ export default function App() {
               <div><span>{t(lang, 'tagline')}</span></div>
             </div>
           </div>
-          <input
-            className="doc-title"
-            value={active.title}
-            onChange={(event) => patchActive({ title: event.target.value })}
-            aria-label={t(lang, 'rename')}
-          />
+          <label className="doc-title-wrap" title={t(lang, 'clickToRename')}>
+            <input
+              className="doc-title"
+              value={titleEditing ? titleDraft : active.title}
+              aria-label={t(lang, 'rename')}
+              title={t(lang, 'clickToRename')}
+              onFocus={(event) => {
+                setTitleEditing(true)
+                titleSnapshot.current = active.title
+                setTitleDraft(active.title)
+                event.currentTarget.select()
+              }}
+              onChange={(event) => {
+                setTitleDraft(event.target.value)
+                patchActive({ title: event.target.value })
+              }}
+              onBlur={() => {
+                setTitleEditing(false)
+                if (!titleDraft.trim()) patchActive({ title: titleSnapshot.current || t(lang, 'untitled') })
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  event.currentTarget.blur()
+                } else if (event.key === 'Escape') {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  setTitleDraft(titleSnapshot.current)
+                  patchActive({ title: titleSnapshot.current })
+                  setTitleEditing(false)
+                  event.currentTarget.blur()
+                }
+              }}
+            />
+            <span className="doc-title-edit" aria-hidden="true"><IconPencil /></span>
+          </label>
           <div className="header-actions">
             <LanguageMenu lang={lang} onChange={(uiLang) => updateSettings({ uiLang })} />
             <button
@@ -568,6 +603,20 @@ export default function App() {
                 onOutline={setOutline}
                 onToggleTask={replaceContent}
                 scrollRatio={settings.syncScroll ? previewRatio : null}
+              />
+            </section>
+          ) : null}
+          {showLive ? (
+            <section className="pane">
+              <LivePreview
+                markdown={active.content}
+                direction={active.direction}
+                copyLabel={t(lang, 'copyCode')}
+                emptyLabel={t(lang, 'emptyPreview')}
+                hintLabel={t(lang, 'liveEditHint')}
+                doneLabel={t(lang, 'liveDone')}
+                onOutline={setOutline}
+                onChange={replaceContent}
               />
             </section>
           ) : null}

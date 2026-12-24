@@ -266,6 +266,59 @@ function enhanceDom(root: HTMLElement, mode: DirectionMode, outline: OutlineItem
   })
 }
 
+export interface MarkdownBlock {
+  startLine: number
+  endLine: number
+  source: string
+}
+
+export function splitMarkdownBlocks(markdown: string): MarkdownBlock[] {
+  if (!markdown.trim()) return []
+  const lines = markdown.split('\n')
+  const tokens = md.parse(markdown, {})
+  const blocks: MarkdownBlock[] = []
+  for (const token of tokens) {
+    if (token.level !== 0 || !token.map || token.nesting === -1) continue
+    const start = token.map[0] ?? 0
+    const end = token.map[1] ?? start + 1
+    blocks.push({
+      startLine: start + 1,
+      endLine: Math.max(start + 1, end),
+      source: lines.slice(start, end).join('\n'),
+    })
+  }
+  return blocks
+}
+
+export function replaceMarkdownBlock(markdown: string, startLine: number, endLine: number, nextSource: string): string {
+  const lines = markdown.split('\n')
+  const replacement = nextSource.replace(/\n$/, '').split('\n')
+  lines.splice(startLine - 1, Math.max(0, endLine - startLine + 1), ...replacement)
+  return lines.join('\n')
+}
+
+export function appendMarkdownBlock(markdown: string, nextSource: string): string {
+  const addition = nextSource.replace(/\s+$/, '')
+  if (!addition) return markdown
+  if (!markdown.trim()) return addition
+  return `${markdown.replace(/\s+$/, '')}\n\n${addition}`
+}
+
+export function renderLiveBlocks(markdown: string, mode: DirectionMode): { blocks: Array<MarkdownBlock & { html: string }>; footnotes: string; outline: OutlineItem[] } {
+  const ranges = splitMarkdownBlocks(markdown)
+  const rendered = renderMarkdown(markdown, mode)
+  const template = document.createElement('template')
+  template.innerHTML = rendered.html
+  const children = [...template.content.children] as HTMLElement[]
+  const footnotes = children.find((node) => node.classList.contains('footnotes'))
+  const content = children.filter((node) => !node.classList.contains('footnotes'))
+  const blocks = ranges.map((range, index) => ({
+    ...range,
+    html: content[index]?.outerHTML ?? renderMarkdown(range.source, mode).html,
+  }))
+  return { blocks, footnotes: footnotes?.outerHTML ?? '', outline: rendered.outline }
+}
+
 export function renderMarkdown(markdown: string, mode: DirectionMode): { html: string; outline: OutlineItem[] } {
   const outline = extractOutline(markdown)
   const raw = md.render(markdown)

@@ -78,6 +78,35 @@ export function IconClose() {
   )
 }
 
+export function IconTrash() {
+  return (
+    <Svg strokeWidth={1.6}>
+      <path d="M3.2 4.4h9.6" />
+      <path d="M6.2 4.4V3.3c0-.5.4-.9.9-.9h1.8c.5 0 .9.4.9.9v1.1" />
+      <path d="M4.4 4.4l.6 8.1c0 .6.5 1.1 1.1 1.1h3.8c.6 0 1.1-.5 1.1-1.1l.6-8.1" />
+      <path d="M6.6 6.6v4.6M9.4 6.6v4.6" />
+    </Svg>
+  )
+}
+
+export function IconPencil() {
+  return (
+    <Svg size={13}>
+      <path d="M9.6 3.2 12.8 6.4 6.2 13H3v-3.2z" />
+      <path d="M8.4 4.4 11.6 7.6" />
+    </Svg>
+  )
+}
+
+export function IconGithub() {
+  return (
+    <Svg size={13}>
+      <path d="M6.1 12.4c-2.4.7-2.4-1.2-3.4-1.5" />
+      <path d="M9.9 13.4v-1.7c0-.5.1-.8-.3-1.2 1.8-.2 3.6-.9 3.6-3.9a3 3 0 0 0-.8-2.1 2.8 2.8 0 0 0-.1-2.1s-.7-.2-2.2.8a7.5 7.5 0 0 0-4 0C4.6 2.2 3.9 2.4 3.9 2.4a2.8 2.8 0 0 0-.1 2.1 3 3 0 0 0-.8 2.1c0 3 1.8 3.7 3.6 3.9-.3.3-.4.7-.3 1.2v1.7" />
+    </Svg>
+  )
+}
+
 export function IconUndo() {
   return (
     <Svg>

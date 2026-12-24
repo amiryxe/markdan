@@ -1,6 +1,7 @@
 .markdown-body {
   font-family: var(--preview-font);
   font-size: var(--editor-size);
+  font-weight: var(--editor-font-weight);
   line-height: var(--editor-leading);
   color: var(--text);
 }
@@ -11,7 +12,7 @@
 .markdown-body h4, .markdown-body h5, .markdown-body h6 {
   line-height: 1.35;
   margin-block: 1.3em 0.5em;
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .markdown-body h1 { font-size: 1.9em; }
@@ -51,7 +52,7 @@
 .markdown-body .callout { padding: 0.8em 1em; }
 .markdown-body .callout-label {
   font-size: 0.75em;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
@@ -80,7 +81,7 @@
   word-break: normal;
 }
 
-.markdown-body th { background: var(--bg-muted); font-weight: 700; }
+.markdown-body th { background: var(--bg-muted); font-weight: 600; }
 .markdown-body tr:nth-child(even) td { background: color-mix(in srgb, var(--bg-muted) 55%, transparent); }
 
 .markdown-body code, .markdown-body pre, .markdown-body .code-block {

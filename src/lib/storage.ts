@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS: Settings = {
   previewFont: 'vazirmatn',
   codeFont: 'vazir-code',
   fontSize: 16,
+  fontWeight: 400,
   lineHeight: 1.8,
   contentMaxWidth: 820,
   wordWrap: true,
@@ -25,7 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   viewMode: 'split',
   splitRatio: 0.5,
   sidebarOpen: true,
-  outlineOpen: true,
+  outlineOpen: false,
   syncScroll: true,
   zenMode: false,
 }
@@ -62,11 +63,15 @@ export function loadSettings(): Settings {
     const raw = localStorage.getItem(SETTINGS_KEY)
     if (!raw) return base
     const parsed = JSON.parse(raw) as Partial<Settings>
+    const fontWeight = parsed.fontWeight === 300 || parsed.fontWeight === 400 || parsed.fontWeight === 500 ? parsed.fontWeight : base.fontWeight
+    const viewMode = parsed.viewMode === 'split' || parsed.viewMode === 'editor' || parsed.viewMode === 'preview' || parsed.viewMode === 'live' ? parsed.viewMode : base.viewMode
     return {
       ...base,
       ...parsed,
       uiLang: detectUiLang(),
       theme: detectTheme(),
+      fontWeight,
+      viewMode,
       lineNumbers: typeof parsed.lineNumbers === 'boolean' ? parsed.lineNumbers : base.lineNumbers,
     }
   } catch {

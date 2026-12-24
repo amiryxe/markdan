@@ -70,6 +70,7 @@ export function applyTypography(options: {
   previewFont: FontId
   codeFont: FontId
   fontSize: number
+  fontWeight: number
   lineHeight: number
   contentMaxWidth: number
 }): void {
@@ -78,6 +79,7 @@ export function applyTypography(options: {
   root.style.setProperty('--preview-font', fontById(options.previewFont).stack)
   root.style.setProperty('--code-font', fontById(options.codeFont).stack)
   root.style.setProperty('--editor-size', `${options.fontSize}px`)
+  root.style.setProperty('--editor-font-weight', String(options.fontWeight))
   root.style.setProperty('--editor-leading', String(options.lineHeight))
   root.style.setProperty('--content-width', `${options.contentMaxWidth}px`)
 }

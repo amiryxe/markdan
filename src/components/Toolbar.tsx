@@ -73,7 +73,7 @@ export function Toolbar(props: Props) {
       </div>
       <span className="tool-sep" />
       <div className="seg" role="group" aria-label={t(lang, 'split')}>
-        {(['split', 'editor', 'preview'] as ViewMode[]).map((mode) => (
+        {(['split', 'editor', 'preview', 'live'] as ViewMode[]).map((mode) => (
           <button key={mode} type="button" className={props.viewMode === mode ? 'active' : ''} onClick={() => props.onViewMode(mode)}>
             {t(lang, `${mode}Short`)}
           </button>

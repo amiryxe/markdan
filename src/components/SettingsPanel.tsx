@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { FONT_OPTIONS, fontLabel } from '../lib/fonts'
 import { DEFAULT_SETTINGS } from '../lib/storage'
-import type { DirectionMode, FontId, Settings, ThemeId, UiLang } from '../lib/types'
+import type { DirectionMode, FontId, FontWeight, Settings, ThemeId, UiLang } from '../lib/types'
 import { t } from '../i18n'
 import { IconClose } from './icons'
 
@@ -58,6 +58,7 @@ export function SettingsPanel({ lang, settings, onChange, onClose, onWelcome }: 
       previewFont: DEFAULT_SETTINGS.previewFont,
       codeFont: DEFAULT_SETTINGS.codeFont,
       fontSize: DEFAULT_SETTINGS.fontSize,
+      fontWeight: DEFAULT_SETTINGS.fontWeight,
       lineHeight: DEFAULT_SETTINGS.lineHeight,
       contentMaxWidth: DEFAULT_SETTINGS.contentMaxWidth,
       wordWrap: DEFAULT_SETTINGS.wordWrap,
@@ -130,6 +131,20 @@ export function SettingsPanel({ lang, settings, onChange, onClose, onWelcome }: 
               <output>{settings.fontSize}</output>
               <input type="range" min={13} max={24} value={settings.fontSize} onChange={(event) => onChange({ fontSize: Number(event.target.value) })} />
             </label>
+            <div className="field">
+              <label>{t(lang, 'fontWeight')}</label>
+              <div className="seg">
+                {([
+                  [300, 'fontWeightLight'],
+                  [400, 'fontWeightRegular'],
+                  [500, 'fontWeightMedium'],
+                ] as Array<[FontWeight, 'fontWeightLight' | 'fontWeightRegular' | 'fontWeightMedium']>).map(([weight, key]) => (
+                  <button key={weight} type="button" className={settings.fontWeight === weight ? 'active' : ''} onClick={() => onChange({ fontWeight: weight })}>
+                    {t(lang, key)}
+                  </button>
+                ))}
+              </div>
+            </div>
             <label className="range-field">
               <span>{t(lang, 'lineHeight')}</span>
               <output>{settings.lineHeight.toFixed(1)}</output>
