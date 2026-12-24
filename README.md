@@ -8,7 +8,7 @@
 **Source:** [https://github.com/amiryxe/markdan](https://github.com/amiryxe/markdan)  
 **AI / agent index:** [llms.txt](https://amiryxe.github.io/markdan/llms.txt) · [llms-full.txt](https://amiryxe.github.io/markdan/llms-full.txt)
 
-The name Markdan / مارکدان playfully echoes Persian **گلدان** (flowerpot / vase). The mark is an **M** rising from a minimal pot.
+The name Markdan / مارکدان playfully echoes Persian **گلدان** (flowerpot / vase). The mark is a terracotta vase with a twin-leaf sprout and an **M** carved inside.
 
 ## The problem
 

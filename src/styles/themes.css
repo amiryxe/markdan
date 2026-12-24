@@ -16,6 +16,10 @@
   --mark: #f3e3b3;
   --shadow: 0 10px 30px rgba(40, 32, 18, 0.08);
   --focus: #0f6e6b;
+  --logo-leaf-left: #0f766e;
+  --logo-leaf-right: #14b8a6;
+  --logo-vase: #c86b4a;
+  --logo-m: #fafaf9;
 }
 
 :root[data-theme='sepia'] {
@@ -73,6 +77,10 @@
   --mark: #3d4a28;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   --focus: #5ec8c2;
+  --logo-leaf-left: #14b8a6;
+  --logo-leaf-right: #5eead4;
+  --logo-vase: #e08262;
+  --logo-m: #111318;
 }
 
 :root[data-theme='nordic'] {

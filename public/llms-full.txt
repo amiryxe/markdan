@@ -119,4 +119,4 @@ The published site is https://amiryxe.github.io/markdan/.
 
 ## Name
 
-Markdan / مارکدان is a Markdown editor. In Persian the name playfully echoes گلدان, a flowerpot or vase. The mark is an M rising from a minimal pot.
+Markdan / مارکدان is a Markdown editor. In Persian the name playfully echoes گلدان, a flowerpot or vase. The mark is a terracotta vase with a twin-leaf sprout and an M carved inside.
