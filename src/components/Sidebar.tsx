@@ -1,0 +1,59 @@
+import type { DocumentRecord, UiLang } from '../lib/types'
+import { t } from '../i18n'
+
+interface Props {
+  lang: UiLang
+  docs: DocumentRecord[]
+  activeId: string
+  query: string
+  onQuery: (value: string) => void
+  onSelect: (id: string) => void
+  onCreate: () => void
+  onRename: (id: string) => void
+  onDuplicate: (id: string) => void
+  onDelete: (id: string) => void
+}
+
+export function Sidebar({ lang, docs, activeId, query, onQuery, onSelect, onCreate, onRename, onDuplicate, onDelete }: Props) {
+  const filtered = docs.filter((doc) => doc.title.toLowerCase().includes(query.trim().toLowerCase()) || doc.content.toLowerCase().includes(query.trim().toLowerCase()))
+
+  return (
+    <aside className="sidebar">
+      <div className="pane-head">
+        <span>{t(lang, 'documents')}</span>
+        <button type="button" className="text-btn" onClick={onCreate}>
+          {t(lang, 'newDoc')}
+        </button>
+      </div>
+      <div className="search">
+        <input value={query} onChange={(event) => onQuery(event.target.value)} placeholder={t(lang, 'searchDocs')} />
+      </div>
+      <div className="doc-list">
+        {filtered.length === 0 ? <p className="muted">{t(lang, 'noDocs')}</p> : null}
+        {filtered.map((doc) => (
+          <div key={doc.id} className={`doc-item ${doc.id === activeId ? 'active' : ''}`}>
+            <div>
+              <button type="button" className="title" onClick={() => onSelect(doc.id)}>
+                {doc.title}
+              </button>
+              <div>
+                <small>{new Date(doc.updatedAt).toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-US')}</small>
+              </div>
+            </div>
+            <div className="doc-actions">
+              <button type="button" className="icon-btn" title={t(lang, 'rename')} onClick={() => onRename(doc.id)}>
+                ✎
+              </button>
+              <button type="button" className="icon-btn" title={t(lang, 'duplicate')} onClick={() => onDuplicate(doc.id)}>
+                ⧉
+              </button>
+              <button type="button" className="icon-btn" title={t(lang, 'delete')} onClick={() => onDelete(doc.id)}>
+                ⌫
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </aside>
+  )
+}

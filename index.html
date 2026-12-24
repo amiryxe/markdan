@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Markdan is a lightweight Markdown editor with first-class Persian, RTL, and mixed bidirectional text support." />
+    <meta name="theme-color" content="#0F6E6B" />
+    <title>Markdan</title>
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('markdan-theme');
+          if (!theme) theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'paper';
+          document.documentElement.dataset.theme = theme;
+          var lang = localStorage.getItem('markdan-lang');
+          if (lang !== 'fa' && lang !== 'en') lang = navigator.language.toLowerCase().indexOf('fa') === 0 ? 'fa' : 'en';
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+          document.documentElement.style.colorScheme = theme === 'midnight' || theme === 'nordic' || theme === 'rose' ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

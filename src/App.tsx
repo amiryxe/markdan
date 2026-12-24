@@ -1,0 +1,565 @@
+import { redo, undo } from '@codemirror/commands'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import welcomeEn from './content/welcome.en.md?raw'
+import welcomeFa from './content/welcome.fa.md?raw'
+import { FindBar } from './components/FindBar'
+import { Logo } from './components/Logo'
+import { Outline } from './components/Outline'
+import { Preview } from './components/Preview'
+import { SettingsPanel } from './components/SettingsPanel'
+import { Sidebar } from './components/Sidebar'
+import { StatusBar } from './components/StatusBar'
+import { TableDialog } from './components/TableDialog'
+import { Toolbar } from './components/Toolbar'
+import { CodeEditor, type CodeEditorHandle } from './editor/CodeEditor'
+import { t } from './i18n'
+import { applyTypography, ensureFonts } from './lib/fonts'
+import {
+  buildTable,
+  formatBold,
+  formatCodeBlock,
+  formatHeading,
+  formatImage,
+  formatInlineCode,
+  formatItalic,
+  formatLink,
+  formatOl,
+  formatQuote,
+  formatStrike,
+  formatTask,
+  formatUl,
+  insertText,
+  insertZwnj,
+} from './lib/format'
+import { buildStandaloneHtml, copyText, downloadText, safeFilename } from './lib/export'
+import { computeStats, titleFromContent } from './lib/stats'
+import {
+  applyChrome,
+  createDocument,
+  loadActiveId,
+  loadDocuments,
+  loadSettings,
+  saveActiveId,
+  saveDocuments,
+  saveSettings,
+} from './lib/storage'
+import type { DirectionMode, DocumentRecord, OutlineItem, Settings, UiLang } from './lib/types'
+import markdownCss from './styles/markdown.css?raw'
+
+function welcomeFor(lang: UiLang): string {
+  return lang === 'fa' ? welcomeFa : welcomeEn
+}
+
+function findMatches(source: string, query: string, matchCase: boolean): number[] {
+  if (!query) return []
+  const hay = matchCase ? source : source.toLowerCase()
+  const needle = matchCase ? query : query.toLowerCase()
+  const hits: number[] = []
+  let from = 0
+  while (from <= hay.length) {
+    const index = hay.indexOf(needle, from)
+    if (index < 0) break
+    hits.push(index)
+    from = index + Math.max(needle.length, 1)
+  }
+  return hits
+}
+
+export default function App() {
+  const [settings, setSettings] = useState<Settings>(() => loadSettings())
+  const [docs, setDocs] = useState<DocumentRecord[]>(() => {
+    const existing = loadDocuments()
+    if (existing.length > 0) return existing
+    const lang = loadSettings().uiLang
+    return [createDocument({ title: lang === 'fa' ? 'به مارکدان خوش آمدید' : 'Welcome to Markdan', content: welcomeFor(lang), direction: 'auto' })]
+  })
+  const [activeId, setActiveId] = useState(() => loadActiveId() ?? '')
+  const [query, setQuery] = useState('')
+  const [outline, setOutline] = useState<OutlineItem[]>([])
+  const [cursor, setCursor] = useState({ line: 1, col: 1 })
+  const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saved')
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [tableOpen, setTableOpen] = useState(false)
+  const [findOpen, setFindOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [findQuery, setFindQuery] = useState('')
+  const [replaceWith, setReplaceWith] = useState('')
+  const [matchCase, setMatchCase] = useState(false)
+  const [matchIndex, setMatchIndex] = useState(0)
+  const [toast, setToast] = useState('')
+  const [dragging, setDragging] = useState(false)
+  const [dropActive, setDropActive] = useState(false)
+  const [previewRatio, setPreviewRatio] = useState<number | null>(null)
+  const editorRef = useRef<CodeEditorHandle>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const saveTimer = useRef<number | null>(null)
+  const lang = settings.uiLang
+
+  const active = docs.find((doc) => doc.id === activeId) ?? docs[0]
+  const stats = useMemo(() => computeStats(active?.content ?? ''), [active?.content])
+  const matches = useMemo(() => findMatches(active?.content ?? '', findQuery, matchCase), [active?.content, findQuery, matchCase])
+
+  const showToast = (message: string) => {
+    setToast(message)
+    window.setTimeout(() => setToast(''), 1800)
+  }
+
+  const updateSettings = (patch: Partial<Settings>) => {
+    setSettings((prev) => ({ ...prev, ...patch }))
+  }
+
+  const persistDocs = useCallback((next: DocumentRecord[]) => {
+    setSaveState('saving')
+    const ok = saveDocuments(next)
+    setSaveState(ok ? 'saved' : 'error')
+  }, [])
+
+  useEffect(() => {
+    if (!docs.some((doc) => doc.id === activeId) && docs[0]) {
+      setActiveId(docs[0].id)
+    }
+  }, [docs, activeId])
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth < 980) {
+        setSettings((prev) => (prev.sidebarOpen || prev.outlineOpen ? { ...prev, sidebarOpen: false, outlineOpen: false } : prev))
+      }
+    }
+    onResize()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  useEffect(() => {
+    applyChrome(settings.uiLang, settings.theme)
+    applyTypography(settings)
+    saveSettings(settings)
+    document.title = settings.uiLang === 'fa' ? 'مارکدان' : 'Markdan'
+  }, [settings])
+
+  useEffect(() => {
+    void ensureFonts([settings.editorFont, settings.previewFont, settings.codeFont, 'vazirmatn'])
+  }, [settings.editorFont, settings.previewFont, settings.codeFont])
+
+  useEffect(() => {
+    if (active) saveActiveId(active.id)
+  }, [active])
+
+  useEffect(() => {
+    if (saveTimer.current) window.clearTimeout(saveTimer.current)
+    saveTimer.current = window.setTimeout(() => persistDocs(docs), 250)
+    return () => {
+      if (saveTimer.current) window.clearTimeout(saveTimer.current)
+    }
+  }, [docs, persistDocs])
+
+  const patchActive = (patch: Partial<DocumentRecord>) => {
+    if (!active) return
+    setDocs((prev) => prev.map((doc) => (doc.id === active.id ? { ...doc, ...patch, updatedAt: Date.now() } : doc)))
+  }
+
+  const setContent = (content: string) => {
+    if (!active) return
+    patchActive({
+      content,
+      title: active.title === t(lang, 'untitled') || !active.title.trim() ? titleFromContent(content, active.title) : active.title,
+    })
+  }
+
+  const replaceContent = (content: string) => {
+    patchActive({ content })
+    editorRef.current?.setContent(content)
+  }
+
+  const createNew = () => {
+    const doc = createDocument({
+      title: t(lang, 'untitled'),
+      content: '',
+      direction: settings.defaultDirection,
+    })
+    setDocs((prev) => [doc, ...prev])
+    setActiveId(doc.id)
+  }
+
+  const openWelcome = () => {
+    const doc = createDocument({
+      title: lang === 'fa' ? 'به مارکدان خوش آمدید' : 'Welcome to Markdan',
+      content: welcomeFor(lang),
+      direction: 'auto',
+    })
+    setDocs((prev) => [doc, ...prev])
+    setActiveId(doc.id)
+    showToast(t(lang, 'sampleLoaded'))
+  }
+
+  const importFile = async (file: File) => {
+    const text = await file.text()
+    const doc = createDocument({
+      title: file.name.replace(/\.(md|markdown|txt)$/i, '') || t(lang, 'untitled'),
+      content: text,
+      direction: settings.defaultDirection,
+    })
+    setDocs((prev) => [doc, ...prev])
+    setActiveId(doc.id)
+    showToast(t(lang, 'imported'))
+  }
+
+  const withView = (fn: (view: NonNullable<ReturnType<CodeEditorHandle['view']>>) => void) => {
+    const view = editorRef.current?.view()
+    if (view) fn(view)
+  }
+
+  const jumpOutline = (item: OutlineItem) => {
+    const heading = document.getElementById(item.id)
+    heading?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    withView((view) => {
+      const line = view.state.doc.line(Math.min(item.line, view.state.doc.lines))
+      view.dispatch({ selection: { anchor: line.from }, scrollIntoView: true })
+    })
+  }
+
+  const selectMatch = (index: number) => {
+    if (matches.length === 0) return
+    const next = (index + matches.length) % matches.length
+    setMatchIndex(next)
+    const from = matches[next] ?? 0
+    withView((view) => {
+      view.dispatch({ selection: { anchor: from, head: from + findQuery.length }, scrollIntoView: true })
+      view.focus()
+    })
+  }
+
+  const replaceCurrent = () => {
+    if (!active || matches.length === 0) return
+    const from = matches[matchIndex] ?? matches[0] ?? 0
+    const next = active.content.slice(0, from) + replaceWith + active.content.slice(from + findQuery.length)
+    replaceContent(next)
+  }
+
+  const replaceAll = () => {
+    if (!active || !findQuery) return
+    const next = matchCase
+      ? active.content.split(findQuery).join(replaceWith)
+      : active.content.replace(new RegExp(findQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), replaceWith)
+    replaceContent(next)
+  }
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const meta = event.ctrlKey || event.metaKey
+      if (meta && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        persistDocs(docs)
+        showToast(t(lang, 'saved'))
+      }
+      if (meta && event.key.toLowerCase() === 'f') {
+        event.preventDefault()
+        setFindOpen(true)
+      }
+      if (meta && event.key.toLowerCase() === 'b') {
+        event.preventDefault()
+        withView(formatBold)
+      }
+      if (meta && event.key.toLowerCase() === 'i') {
+        event.preventDefault()
+        withView(formatItalic)
+      }
+      if (meta && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        const url = window.prompt(t(lang, 'linkPrompt'), 'https://')
+        if (url) withView((view) => formatLink(view, url))
+      }
+      if (meta && event.shiftKey && event.key.toLowerCase() === 'j') {
+        event.preventDefault()
+        withView(insertZwnj)
+      }
+      if (event.key === 'Escape') {
+        setSettingsOpen(false)
+        setTableOpen(false)
+        setFindOpen(false)
+        setMenuOpen(false)
+        if (settings.zenMode) updateSettings({ zenMode: false })
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [docs, lang, persistDocs, settings.zenMode])
+
+  useEffect(() => {
+    const onDrag = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes('Files')) {
+        event.preventDefault()
+        setDropActive(true)
+      }
+    }
+    const onLeave = () => setDropActive(false)
+    const onDrop = (event: DragEvent) => {
+      event.preventDefault()
+      setDropActive(false)
+      const file = event.dataTransfer?.files[0]
+      if (file) void importFile(file)
+    }
+    window.addEventListener('dragover', onDrag)
+    window.addEventListener('dragleave', onLeave)
+    window.addEventListener('drop', onDrop)
+    return () => {
+      window.removeEventListener('dragover', onDrag)
+      window.removeEventListener('dragleave', onLeave)
+      window.removeEventListener('drop', onDrop)
+    }
+  })
+
+  useEffect(() => {
+    if (!dragging) return
+    const move = (event: PointerEvent) => {
+      const shell = document.querySelector('.editor-shell.split') as HTMLElement | null
+      if (!shell) return
+      const rect = shell.getBoundingClientRect()
+      const ratio = settings.uiLang === 'fa' ? (rect.right - event.clientX) / rect.width : (event.clientX - rect.left) / rect.width
+      updateSettings({ splitRatio: Math.min(0.75, Math.max(0.25, ratio)) })
+    }
+    const up = () => setDragging(false)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+    }
+  }, [dragging, settings.uiLang])
+
+  if (!active) return null
+
+  const showEditor = settings.viewMode !== 'preview'
+  const showPreview = settings.viewMode !== 'editor'
+  const split = settings.viewMode === 'split'
+
+  const exportHtml = () => {
+    const preview = document.querySelector('.markdown-body')
+    const html = buildStandaloneHtml({
+      title: active.title,
+      bodyHtml: preview?.innerHTML ?? '',
+      settings,
+      direction: active.direction,
+      markdownCss,
+    })
+    downloadText(safeFilename(active.title, 'html'), html, 'text/html')
+    showToast(t(lang, 'exported'))
+  }
+
+  return (
+    <div className={`app ${settings.zenMode ? 'zen' : ''}`}>
+      {settings.zenMode ? (
+        <div className="zen-bar">
+          <div className="brand"><Logo size={22} /><strong>{t(lang, 'appName')}</strong></div>
+          <button type="button" className="text-btn" onClick={() => updateSettings({ zenMode: false })}>{t(lang, 'exitZen')}</button>
+        </div>
+      ) : (
+        <header className="header">
+          <button type="button" className="icon-btn" title={t(lang, 'toggleSidebar')} onClick={() => updateSettings({ sidebarOpen: !settings.sidebarOpen, outlineOpen: window.innerWidth < 980 ? false : settings.outlineOpen })}>☰</button>
+          <div className="brand">
+            <Logo />
+            <div>
+              <strong>{t(lang, 'appName')}</strong>
+              <div><span>{t(lang, 'tagline')}</span></div>
+            </div>
+          </div>
+          <input
+            className="doc-title"
+            value={active.title}
+            onChange={(event) => patchActive({ title: event.target.value })}
+            aria-label={t(lang, 'rename')}
+          />
+          <div className="header-actions">
+            <button type="button" className="text-btn" onClick={() => updateSettings({ uiLang: lang === 'fa' ? 'en' : 'fa' })}>
+              {lang === 'fa' ? 'EN' : 'فا'}
+            </button>
+            <button type="button" className="icon-btn" title={t(lang, 'toggleOutline')} onClick={() => updateSettings({ outlineOpen: !settings.outlineOpen, sidebarOpen: window.innerWidth < 980 ? false : settings.sidebarOpen })}>☷</button>
+            <button type="button" className="text-btn zen-toggle" onClick={() => updateSettings({ zenMode: true })}>{t(lang, 'zen')}</button>
+            <button type="button" className="icon-btn" title={t(lang, 'more')} onClick={() => setMenuOpen((open) => !open)}>⋯</button>
+            <button type="button" className="icon-btn" title={t(lang, 'settings')} onClick={() => setSettingsOpen(true)}>⚙</button>
+          </div>
+        </header>
+      )}
+
+      {!settings.zenMode ? (
+        <Toolbar
+          lang={lang}
+          direction={active.direction}
+          viewMode={settings.viewMode}
+          onBold={() => withView(formatBold)}
+          onItalic={() => withView(formatItalic)}
+          onStrike={() => withView(formatStrike)}
+          onHeading={() => withView((view) => formatHeading(view, 2))}
+          onLink={() => {
+            const url = window.prompt(t(lang, 'linkPrompt'), 'https://')
+            if (url) withView((view) => formatLink(view, url))
+          }}
+          onImage={() => {
+            const url = window.prompt(t(lang, 'imagePrompt'), 'https://')
+            if (url) withView((view) => formatImage(view, url))
+          }}
+          onInlineCode={() => withView(formatInlineCode)}
+          onCodeBlock={() => withView(formatCodeBlock)}
+          onQuote={() => withView(formatQuote)}
+          onUl={() => withView(formatUl)}
+          onOl={() => withView(formatOl)}
+          onTask={() => withView(formatTask)}
+          onTable={() => setTableOpen(true)}
+          onZwnj={() => withView(insertZwnj)}
+          onUndo={() => withView((view) => undo(view))}
+          onRedo={() => withView((view) => redo(view))}
+          onFind={() => setFindOpen(true)}
+          onDirection={(direction: DirectionMode) => patchActive({ direction })}
+          onViewMode={(viewMode) => updateSettings({ viewMode })}
+        />
+      ) : null}
+
+      {findOpen ? (
+        <FindBar
+          lang={lang}
+          query={findQuery}
+          replacement={replaceWith}
+          matchCase={matchCase}
+          status={findQuery ? (matches.length ? `${matchIndex + 1}/${matches.length}` : t(lang, 'noMatches')) : ''}
+          onQuery={setFindQuery}
+          onReplacement={setReplaceWith}
+          onMatchCase={setMatchCase}
+          onNext={() => selectMatch(matchIndex + 1)}
+          onPrev={() => selectMatch(matchIndex - 1)}
+          onReplace={replaceCurrent}
+          onReplaceAll={replaceAll}
+          onClose={() => setFindOpen(false)}
+        />
+      ) : null}
+
+      <div className="workspace">
+        {!settings.zenMode && settings.sidebarOpen ? (
+          <Sidebar
+            lang={lang}
+            docs={docs}
+            activeId={active.id}
+            query={query}
+            onQuery={setQuery}
+            onSelect={(id) => {
+              setActiveId(id)
+            }}
+            onCreate={createNew}
+            onRename={(id) => {
+              const doc = docs.find((item) => item.id === id)
+              const next = window.prompt(t(lang, 'rename'), doc?.title ?? '')
+              if (next) setDocs((prev) => prev.map((item) => (item.id === id ? { ...item, title: next } : item)))
+            }}
+            onDuplicate={(id) => {
+              const doc = docs.find((item) => item.id === id)
+              if (!doc) return
+              const copy = createDocument({ title: `${doc.title} +`, content: doc.content, direction: doc.direction })
+              setDocs((prev) => [copy, ...prev])
+              setActiveId(copy.id)
+            }}
+            onDelete={(id) => {
+              if (!window.confirm(t(lang, 'deleteConfirm'))) return
+              setDocs((prev) => {
+                const next = prev.filter((item) => item.id !== id)
+                return next.length > 0 ? next : [createDocument({ title: t(lang, 'untitled'), content: '', direction: settings.defaultDirection })]
+              })
+            }}
+          />
+        ) : null}
+
+        <div
+          className={`editor-shell ${split ? 'split' : ''}`}
+          style={split ? { ['--split-a' as string]: `${settings.splitRatio}fr`, ['--split-b' as string]: `${1 - settings.splitRatio}fr` } : undefined}
+        >
+          {showEditor ? (
+            <section className="pane">
+              {split ? <div className="pane-label">{t(lang, 'editor')}</div> : null}
+              <CodeEditor
+                key={active.id}
+                ref={editorRef}
+                value={active.content}
+                direction={active.direction}
+                wordWrap={settings.wordWrap}
+                tabSize={settings.tabSize}
+                spellcheck={settings.spellcheck}
+                onChange={setContent}
+                onCursor={(line, col) => setCursor({ line, col })}
+                onScroll={(ratio) => {
+                  if (settings.syncScroll && split) setPreviewRatio(ratio)
+                }}
+              />
+            </section>
+          ) : null}
+          {split ? <div className={`divider ${dragging ? 'dragging' : ''}`} onPointerDown={() => setDragging(true)} /> : null}
+          {showPreview ? (
+            <section className="pane">
+              {split ? <div className="pane-label">{t(lang, 'preview')}</div> : null}
+              <Preview
+                markdown={active.content}
+                direction={active.direction}
+                copyLabel={t(lang, 'copyCode')}
+                emptyLabel={t(lang, 'emptyPreview')}
+                onOutline={setOutline}
+                onToggleTask={replaceContent}
+                scrollRatio={settings.syncScroll ? previewRatio : null}
+              />
+            </section>
+          ) : null}
+        </div>
+
+        {!settings.zenMode && settings.outlineOpen ? <Outline lang={lang} items={outline} onJump={jumpOutline} /> : null}
+      </div>
+
+      <StatusBar lang={lang} stats={stats} line={cursor.line} col={cursor.col} direction={active.direction} saveState={saveState} />
+
+      {menuOpen ? (
+        <div className="menu">
+          <button type="button" onClick={() => { fileRef.current?.click(); setMenuOpen(false) }}>{t(lang, 'import')}</button>
+          <button type="button" onClick={() => { downloadText(safeFilename(active.title, 'md'), active.content, 'text/markdown'); setMenuOpen(false) }}>{t(lang, 'exportMd')}</button>
+          <button type="button" onClick={() => { exportHtml(); setMenuOpen(false) }}>{t(lang, 'exportHtml')}</button>
+          <button type="button" onClick={() => { window.print(); setMenuOpen(false) }}>{t(lang, 'print')}</button>
+          <button type="button" onClick={() => { void copyText(active.content); showToast(t(lang, 'copied')); setMenuOpen(false) }}>{t(lang, 'copyMd')}</button>
+          <button type="button" onClick={() => { void copyText(document.querySelector('.markdown-body')?.innerHTML ?? ''); showToast(t(lang, 'copied')); setMenuOpen(false) }}>{t(lang, 'copyHtml')}</button>
+          <button type="button" onClick={() => { openWelcome(); setMenuOpen(false) }}>{t(lang, 'welcomeGuide')}</button>
+        </div>
+      ) : null}
+
+      {settingsOpen ? (
+        <SettingsPanel
+          lang={lang}
+          settings={settings}
+          onChange={updateSettings}
+          onClose={() => setSettingsOpen(false)}
+          onWelcome={() => { openWelcome(); setSettingsOpen(false) }}
+        />
+      ) : null}
+
+      {tableOpen ? (
+        <TableDialog
+          lang={lang}
+          rtl={active.direction !== 'ltr'}
+          onClose={() => setTableOpen(false)}
+          onInsert={(options) => {
+            withView((view) => insertText(view, buildTable({ ...options, rtl: active.direction !== 'ltr' })))
+            setTableOpen(false)
+          }}
+        />
+      ) : null}
+
+      <input
+        ref={fileRef}
+        className="hidden-file"
+        type="file"
+        accept=".md,.markdown,.txt,text/markdown,text/plain"
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          if (file) void importFile(file)
+          event.target.value = ''
+        }}
+      />
+
+      {dropActive ? <div className="drop-overlay">{t(lang, 'dropHint')}</div> : null}
+      {toast ? <div className="toast">{toast}</div> : null}
+    </div>
+  )
+}

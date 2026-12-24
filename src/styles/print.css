@@ -1,0 +1,14 @@
+@media print {
+  .header, .toolbar, .sidebar, .outline, .status, .findbar, .divider, .pane-label, .menu, .toast, .drop-overlay, .zen-bar, .cm-host {
+    display: none !important;
+  }
+
+  .app, .workspace, .editor-shell, .pane, .preview-scroll {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .preview-inner { max-width: none; padding: 0; }
+  body { background: white; color: black; }
+}
