@@ -1,6 +1,9 @@
+import { useEffect, useRef } from 'react'
 import { FONT_OPTIONS, fontLabel } from '../lib/fonts'
+import { DEFAULT_SETTINGS } from '../lib/storage'
 import type { DirectionMode, FontId, Settings, ThemeId, UiLang } from '../lib/types'
 import { t } from '../i18n'
+import { IconClose } from './icons'
 
 const THEMES: ThemeId[] = ['paper', 'sepia', 'sage', 'midnight', 'nordic', 'rose']
 
@@ -13,6 +16,12 @@ interface Props {
 }
 
 export function SettingsPanel({ lang, settings, onChange, onClose, onWelcome }: Props) {
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    closeRef.current?.focus()
+  }, [])
+
   const themeLabel = (id: ThemeId) => {
     const map = {
       paper: 'themePaper',
@@ -41,90 +50,139 @@ export function SettingsPanel({ lang, settings, onChange, onClose, onWelcome }: 
     </div>
   )
 
+  const reset = () => {
+    onChange({
+      theme: DEFAULT_SETTINGS.theme,
+      defaultDirection: DEFAULT_SETTINGS.defaultDirection,
+      editorFont: DEFAULT_SETTINGS.editorFont,
+      previewFont: DEFAULT_SETTINGS.previewFont,
+      codeFont: DEFAULT_SETTINGS.codeFont,
+      fontSize: DEFAULT_SETTINGS.fontSize,
+      lineHeight: DEFAULT_SETTINGS.lineHeight,
+      contentMaxWidth: DEFAULT_SETTINGS.contentMaxWidth,
+      wordWrap: DEFAULT_SETTINGS.wordWrap,
+      tabSize: DEFAULT_SETTINGS.tabSize,
+      spellcheck: DEFAULT_SETTINGS.spellcheck,
+      lineNumbers: DEFAULT_SETTINGS.lineNumbers,
+      syncScroll: DEFAULT_SETTINGS.syncScroll,
+    })
+  }
+
   return (
     <div className="overlay" onClick={onClose}>
-      <div className="settings" onClick={(event) => event.stopPropagation()}>
-        <h2>{t(lang, 'settings')}</h2>
-
-        <div className="field">
-          <label>{t(lang, 'language')}</label>
-          <div className="seg">
-            <button type="button" className={settings.uiLang === 'fa' ? 'active' : ''} onClick={() => onChange({ uiLang: 'fa' })}>فارسی</button>
-            <button type="button" className={settings.uiLang === 'ar' ? 'active' : ''} onClick={() => onChange({ uiLang: 'ar' })}>العربية</button>
-            <button type="button" className={settings.uiLang === 'en' ? 'active' : ''} onClick={() => onChange({ uiLang: 'en' })}>English</button>
+      <div
+        className="settings"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="settings-head">
+          <div>
+            <h2 id="settings-title">{t(lang, 'settings')}</h2>
+            <p>{t(lang, 'settingsSubtitle')}</p>
           </div>
+          <button ref={closeRef} type="button" className="icon-btn settings-close" aria-label={t(lang, 'close')} title={t(lang, 'close')} onClick={onClose}>
+            <IconClose />
+          </button>
+        </header>
+
+        <div className="settings-body">
+          <section className="settings-section">
+            <h3>{t(lang, 'appearance')}</h3>
+            <div className="field">
+              <label>{t(lang, 'language')}</label>
+              <div className="seg">
+                <button type="button" className={settings.uiLang === 'fa' ? 'active' : ''} onClick={() => onChange({ uiLang: 'fa' })}>فارسی</button>
+                <button type="button" className={settings.uiLang === 'ar' ? 'active' : ''} onClick={() => onChange({ uiLang: 'ar' })}>العربية</button>
+                <button type="button" className={settings.uiLang === 'en' ? 'active' : ''} onClick={() => onChange({ uiLang: 'en' })}>English</button>
+              </div>
+            </div>
+            <div className="field">
+              <label>{t(lang, 'theme')}</label>
+              <div className="theme-grid">
+                {THEMES.map((theme) => (
+                  <button key={theme} type="button" className={settings.theme === theme ? 'active' : ''} onClick={() => onChange({ theme })}>
+                    <span className={`theme-swatch theme-swatch-${theme}`} aria-hidden="true" />
+                    <span>{themeLabel(theme)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="settings-section">
+            <h3>{t(lang, 'typography')}</h3>
+            <div className="field">
+              <label>{t(lang, 'editorFont')}</label>
+              {fontButtons(['persian', 'latin'], settings.editorFont, 'editorFont')}
+            </div>
+            <div className="field">
+              <label>{t(lang, 'previewFont')}</label>
+              {fontButtons(['persian', 'latin'], settings.previewFont, 'previewFont')}
+            </div>
+            <div className="field">
+              <label>{t(lang, 'codeFont')}</label>
+              {fontButtons(['mono'], settings.codeFont, 'codeFont')}
+            </div>
+            <label className="range-field">
+              <span>{t(lang, 'fontSize')}</span>
+              <output>{settings.fontSize}</output>
+              <input type="range" min={13} max={24} value={settings.fontSize} onChange={(event) => onChange({ fontSize: Number(event.target.value) })} />
+            </label>
+            <label className="range-field">
+              <span>{t(lang, 'lineHeight')}</span>
+              <output>{settings.lineHeight.toFixed(1)}</output>
+              <input type="range" min={1.3} max={2.2} step={0.1} value={settings.lineHeight} onChange={(event) => onChange({ lineHeight: Number(event.target.value) })} />
+            </label>
+            <label className="range-field">
+              <span>{t(lang, 'maxWidth')}</span>
+              <output>{settings.contentMaxWidth}</output>
+              <input type="range" min={560} max={1100} step={20} value={settings.contentMaxWidth} onChange={(event) => onChange({ contentMaxWidth: Number(event.target.value) })} />
+            </label>
+          </section>
+
+          <section className="settings-section">
+            <h3>{t(lang, 'editorBehavior')}</h3>
+            <div className="field">
+              <label>{t(lang, 'defaultDirection')}</label>
+              <div className="seg">
+                {(['auto', 'rtl', 'ltr'] as DirectionMode[]).map((mode) => (
+                  <button key={mode} type="button" className={settings.defaultDirection === mode ? 'active' : ''} onClick={() => onChange({ defaultDirection: mode })}>
+                    {t(lang, mode)}
+                  </button>
+                ))}
+              </div>
+              <small>{t(lang, 'aboutDir')}</small>
+            </div>
+            <label className="step-field">
+              <span>{t(lang, 'tabSize')}</span>
+              <input type="number" min={2} max={8} value={settings.tabSize} onChange={(event) => onChange({ tabSize: Number(event.target.value) || DEFAULT_SETTINGS.tabSize })} />
+            </label>
+            <label className="switch">
+              <span>{t(lang, 'wordWrap')}</span>
+              <input type="checkbox" checked={settings.wordWrap} onChange={(event) => onChange({ wordWrap: event.target.checked })} />
+            </label>
+            <label className="switch">
+              <span>{t(lang, 'spellcheck')}</span>
+              <input type="checkbox" checked={settings.spellcheck} onChange={(event) => onChange({ spellcheck: event.target.checked })} />
+            </label>
+            <label className="switch">
+              <span>{t(lang, 'lineNumbers')}</span>
+              <input type="checkbox" checked={settings.lineNumbers} onChange={(event) => onChange({ lineNumbers: event.target.checked })} />
+            </label>
+            <label className="switch">
+              <span>{t(lang, 'syncScroll')}</span>
+              <input type="checkbox" checked={settings.syncScroll} onChange={(event) => onChange({ syncScroll: event.target.checked })} />
+            </label>
+            <button type="button" className="text-btn settings-welcome" onClick={onWelcome}>{t(lang, 'welcomeGuide')}</button>
+          </section>
         </div>
 
-        <div className="field">
-          <label>{t(lang, 'theme')}</label>
-          <div className="theme-grid">
-            {THEMES.map((theme) => (
-              <button key={theme} type="button" className={settings.theme === theme ? 'active' : ''} onClick={() => onChange({ theme })}>
-                {themeLabel(theme)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="field">
-          <label>{t(lang, 'defaultDirection')}</label>
-          <div className="seg">
-            {(['auto', 'rtl', 'ltr'] as DirectionMode[]).map((mode) => (
-              <button key={mode} type="button" className={settings.defaultDirection === mode ? 'active' : ''} onClick={() => onChange({ defaultDirection: mode })}>
-                {t(lang, mode)}
-              </button>
-            ))}
-          </div>
-          <small>{t(lang, 'aboutDir')}</small>
-        </div>
-
-        <div className="field">
-          <label>{t(lang, 'editorFont')}</label>
-          {fontButtons(['persian', 'latin'], settings.editorFont, 'editorFont')}
-        </div>
-        <div className="field">
-          <label>{t(lang, 'previewFont')}</label>
-          {fontButtons(['persian', 'latin'], settings.previewFont, 'previewFont')}
-        </div>
-        <div className="field">
-          <label>{t(lang, 'codeFont')}</label>
-          {fontButtons(['mono'], settings.codeFont, 'codeFont')}
-        </div>
-
-        <div className="field">
-          <label>{t(lang, 'fontSize')}: {settings.fontSize}</label>
-          <input type="range" min={13} max={24} value={settings.fontSize} onChange={(event) => onChange({ fontSize: Number(event.target.value) })} />
-        </div>
-        <div className="field">
-          <label>{t(lang, 'lineHeight')}: {settings.lineHeight.toFixed(1)}</label>
-          <input type="range" min={1.3} max={2.2} step={0.1} value={settings.lineHeight} onChange={(event) => onChange({ lineHeight: Number(event.target.value) })} />
-        </div>
-        <div className="field">
-          <label>{t(lang, 'maxWidth')}: {settings.contentMaxWidth}</label>
-          <input type="range" min={560} max={1100} step={20} value={settings.contentMaxWidth} onChange={(event) => onChange({ contentMaxWidth: Number(event.target.value) })} />
-        </div>
-        <div className="field">
-          <label>{t(lang, 'tabSize')}</label>
-          <input type="number" min={2} max={8} value={settings.tabSize} onChange={(event) => onChange({ tabSize: Number(event.target.value) })} />
-        </div>
-
-        <label className="check">
-          <input type="checkbox" checked={settings.wordWrap} onChange={(event) => onChange({ wordWrap: event.target.checked })} />
-          {t(lang, 'wordWrap')}
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={settings.spellcheck} onChange={(event) => onChange({ spellcheck: event.target.checked })} />
-          {t(lang, 'spellcheck')}
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={settings.syncScroll} onChange={(event) => onChange({ syncScroll: event.target.checked })} />
-          {t(lang, 'syncScroll')}
-        </label>
-
-        <button type="button" className="text-btn" onClick={onWelcome}>{t(lang, 'welcomeGuide')}</button>
-        <div className="header-actions">
-          <button type="button" className="text-btn" onClick={onClose}>{t(lang, 'close')}</button>
-        </div>
+        <footer className="settings-footer">
+          <button type="button" className="btn-secondary" onClick={reset}>{t(lang, 'resetDefaults')}</button>
+          <button type="button" className="btn-primary" onClick={onClose}>{t(lang, 'done')}</button>
+        </footer>
       </div>
     </div>
   )

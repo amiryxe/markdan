@@ -40,6 +40,7 @@ export interface Settings {
   wordWrap: boolean
   tabSize: number
   spellcheck: boolean
+  lineNumbers: boolean
   viewMode: ViewMode
   splitRatio: number
   sidebarOpen: boolean

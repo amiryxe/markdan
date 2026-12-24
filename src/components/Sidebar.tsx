@@ -7,6 +7,7 @@ interface Props {
   docs: DocumentRecord[]
   activeId: string
   query: string
+  collapsed?: boolean
   onQuery: (value: string) => void
   onSelect: (id: string) => void
   onCreate: () => void
@@ -15,11 +16,11 @@ interface Props {
   onDelete: (id: string) => void
 }
 
-export function Sidebar({ lang, docs, activeId, query, onQuery, onSelect, onCreate, onRename, onDuplicate, onDelete }: Props) {
+export function Sidebar({ lang, docs, activeId, query, collapsed = false, onQuery, onSelect, onCreate, onRename, onDuplicate, onDelete }: Props) {
   const filtered = docs.filter((doc) => doc.title.toLowerCase().includes(query.trim().toLowerCase()) || doc.content.toLowerCase().includes(query.trim().toLowerCase()))
 
   return (
-    <aside className="sidebar">
+    <aside id="markdan-sidebar" className={`sidebar${collapsed ? ' collapsed' : ''}`} aria-hidden={collapsed} inert={collapsed || undefined}>
       <div className="pane-head">
         <span>{t(lang, 'documents')}</span>
         <button type="button" className="text-btn" onClick={onCreate}>

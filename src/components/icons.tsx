@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
-function Svg({ children, size = 15 }: { children: ReactNode; size?: number }) {
+function Svg({ children, size = 15, viewBox = '0 0 16 16', strokeWidth = 1.45 }: { children: ReactNode; size?: number; viewBox?: string; strokeWidth?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox={viewBox} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {children}
     </svg>
   )
@@ -37,9 +37,43 @@ export function IconMore() {
 
 export function IconSettings() {
   return (
+    <Svg size={16} viewBox="0 0 24 24" strokeWidth={1.8}>
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </Svg>
+  )
+}
+
+export function IconGlobe() {
+  return (
     <Svg>
-      <circle cx="8" cy="8" r="2.1" />
-      <path d="M8 2.4v1.5M8 12.1v1.5M2.4 8h1.5M12.1 8h1.5M4.05 4.05l1.06 1.06M10.9 10.9l1.05 1.05M11.95 4.05 10.9 5.1M5.1 10.9 4.05 11.95" />
+      <circle cx="8" cy="8" r="5.4" />
+      <path d="M2.6 8h10.8" />
+      <path d="M8 2.6c1.7 1.6 2.6 3.4 2.6 5.4S9.7 11.8 8 13.4C6.3 11.8 5.4 10 5.4 8S6.3 4.2 8 2.6Z" />
+    </Svg>
+  )
+}
+
+export function IconChevron() {
+  return (
+    <Svg size={12}>
+      <path d="M4 6.2 8 10l4-3.8" />
+    </Svg>
+  )
+}
+
+export function IconCheck() {
+  return (
+    <Svg size={14}>
+      <path d="m3.4 8.2 2.8 2.8 6.4-6.6" />
+    </Svg>
+  )
+}
+
+export function IconClose() {
+  return (
+    <Svg>
+      <path d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8" />
     </Svg>
   )
 }

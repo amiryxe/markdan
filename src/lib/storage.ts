@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   wordWrap: true,
   tabSize: 2,
   spellcheck: false,
+  lineNumbers: true,
   viewMode: 'split',
   splitRatio: 0.5,
   sidebarOpen: true,
@@ -61,7 +62,13 @@ export function loadSettings(): Settings {
     const raw = localStorage.getItem(SETTINGS_KEY)
     if (!raw) return base
     const parsed = JSON.parse(raw) as Partial<Settings>
-    return { ...base, ...parsed, uiLang: detectUiLang(), theme: detectTheme() }
+    return {
+      ...base,
+      ...parsed,
+      uiLang: detectUiLang(),
+      theme: detectTheme(),
+      lineNumbers: typeof parsed.lineNumbers === 'boolean' ? parsed.lineNumbers : base.lineNumbers,
+    }
   } catch {
     return base
   }

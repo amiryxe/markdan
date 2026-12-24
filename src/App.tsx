@@ -6,6 +6,7 @@ import welcomeFa from './content/welcome.fa.md?raw'
 import { AiMcpModal } from './components/AiMcpModal'
 import { FindBar } from './components/FindBar'
 import { IconMore, IconOutline, IconSettings, IconSidebar } from './components/icons'
+import { LanguageMenu } from './components/LanguageMenu'
 import { Logo } from './components/Logo'
 import { Outline } from './components/Outline'
 import { Preview } from './components/Preview'
@@ -400,7 +401,17 @@ export default function App() {
         </div>
       ) : (
         <header className="header">
-          <button type="button" className="icon-btn" title={t(lang, 'toggleSidebar')} onClick={() => updateSettings({ sidebarOpen: !settings.sidebarOpen, outlineOpen: window.innerWidth < 980 ? false : settings.outlineOpen })}><IconSidebar /></button>
+          <button
+            type="button"
+            className={`icon-btn sidebar-toggle${settings.sidebarOpen ? ' active' : ''}`}
+            title={t(lang, 'toggleSidebar')}
+            aria-label={t(lang, 'toggleSidebar')}
+            aria-expanded={settings.sidebarOpen}
+            aria-controls="markdan-sidebar"
+            onClick={() => updateSettings({ sidebarOpen: !settings.sidebarOpen, outlineOpen: window.innerWidth < 980 ? false : settings.outlineOpen })}
+          >
+            <IconSidebar />
+          </button>
           <div className="brand">
             <Logo />
             <div>
@@ -415,19 +426,22 @@ export default function App() {
             aria-label={t(lang, 'rename')}
           />
           <div className="header-actions">
-            <div className="seg lang-seg" role="group" aria-label={t(lang, 'language')}>
-              {(['fa', 'ar', 'en'] as UiLang[]).map((code) => (
-                <button key={code} type="button" className={lang === code ? 'active' : ''} onClick={() => updateSettings({ uiLang: code })}>
-                  {code === 'fa' ? 'فا' : code === 'ar' ? 'ع' : 'EN'}
-                </button>
-              ))}
-            </div>
-            <button type="button" className="icon-btn" title={t(lang, 'toggleOutline')} onClick={() => updateSettings({ outlineOpen: !settings.outlineOpen, sidebarOpen: window.innerWidth < 980 ? false : settings.sidebarOpen })}><IconOutline /></button>
+            <LanguageMenu lang={lang} onChange={(uiLang) => updateSettings({ uiLang })} />
+            <button
+              type="button"
+              className={`icon-btn outline-toggle${settings.outlineOpen ? ' active' : ''}`}
+              title={t(lang, 'toggleOutline')}
+              aria-label={t(lang, 'toggleOutline')}
+              aria-expanded={settings.outlineOpen}
+              onClick={() => updateSettings({ outlineOpen: !settings.outlineOpen, sidebarOpen: window.innerWidth < 980 ? false : settings.sidebarOpen })}
+            >
+              <IconOutline />
+            </button>
             <button type="button" className="text-btn zen-toggle" onClick={() => updateSettings({ zenMode: true })}>{t(lang, 'zen')}</button>
             <button type="button" className="text-btn share-toggle" onClick={() => void shareCurrent()}>{t(lang, 'shareLink')}</button>
             <button type="button" className="text-btn ai-toggle" onClick={() => setAiOpen(true)}>{t(lang, 'aiMcp')}</button>
             <button type="button" className="icon-btn" title={t(lang, 'more')} onClick={() => setMenuOpen((open) => !open)}><IconMore /></button>
-            <button type="button" className="icon-btn" title={t(lang, 'settings')} onClick={() => setSettingsOpen(true)}><IconSettings /></button>
+            <button type="button" className="icon-btn settings-toggle" title={t(lang, 'settings')} aria-label={t(lang, 'settings')} onClick={() => setSettingsOpen(true)}><IconSettings /></button>
           </div>
         </header>
       )}
@@ -483,13 +497,14 @@ export default function App() {
         />
       ) : null}
 
-      <div className="workspace">
-        {!settings.zenMode && settings.sidebarOpen ? (
+      <div className={`workspace${!settings.sidebarOpen ? ' sidebar-collapsed' : ''}${!settings.outlineOpen ? ' outline-collapsed' : ''}`}>
+        {!settings.zenMode ? (
           <Sidebar
             lang={lang}
             docs={docs}
             activeId={active.id}
             query={query}
+            collapsed={!settings.sidebarOpen}
             onQuery={setQuery}
             onSelect={(id) => {
               setActiveId(id)
@@ -532,6 +547,7 @@ export default function App() {
                 wordWrap={settings.wordWrap}
                 tabSize={settings.tabSize}
                 spellcheck={settings.spellcheck}
+                lineNumbers={settings.lineNumbers}
                 onChange={setContent}
                 onCursor={(line, col) => setCursor({ line, col })}
                 onScroll={(ratio) => {
@@ -557,7 +573,7 @@ export default function App() {
           ) : null}
         </div>
 
-        {!settings.zenMode && settings.outlineOpen ? <Outline lang={lang} items={outline} onJump={jumpOutline} /> : null}
+        {!settings.zenMode ? <Outline lang={lang} items={outline} collapsed={!settings.outlineOpen} onJump={jumpOutline} /> : null}
       </div>
 
       <StatusBar lang={lang} stats={stats} line={cursor.line} col={cursor.col} direction={active.direction} saveState={saveState} />

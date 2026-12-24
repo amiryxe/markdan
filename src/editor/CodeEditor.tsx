@@ -20,6 +20,7 @@ interface Props {
   wordWrap: boolean
   tabSize: number
   spellcheck: boolean
+  lineNumbers: boolean
   onChange: (value: string) => void
   onScroll?: (ratio: number) => void
   onCursor?: (line: number, col: number) => void
@@ -43,7 +44,7 @@ const markdanHighlight = HighlightStyle.define([
 ])
 
 export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEditor(
-  { value, direction, wordWrap, tabSize, spellcheck, onChange, onScroll, onCursor },
+  { value, direction, wordWrap, tabSize, spellcheck, lineNumbers: showLineNumbers, onChange, onScroll, onCursor },
   ref,
 ) {
   const host = useRef<HTMLDivElement>(null)
@@ -55,6 +56,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEdito
   const dirComp = useRef(new Compartment())
   const spellComp = useRef(new Compartment())
   const tabComp = useRef(new Compartment())
+  const lineComp = useRef(new Compartment())
   const applyingExternal = useRef(false)
 
   useEffect(() => {
@@ -87,7 +89,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEdito
       state: EditorState.create({
         doc: value,
         extensions: [
-          lineNumbers(),
+          lineComp.current.of(showLineNumbers ? lineNumbers() : []),
           highlightActiveLine(),
           drawSelection(),
           history(),
@@ -166,6 +168,12 @@ export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEdito
     if (!view) return
     view.dispatch({ effects: tabComp.current.reconfigure(EditorState.tabSize.of(tabSize)) })
   }, [tabSize])
+
+  useEffect(() => {
+    const view = viewRef.current
+    if (!view) return
+    view.dispatch({ effects: lineComp.current.reconfigure(showLineNumbers ? lineNumbers() : []) })
+  }, [showLineNumbers])
 
   return <div className="cm-host" ref={host} />
 })

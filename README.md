@@ -1,14 +1,22 @@
-# Markdan · مارکدان · ماركدان
+<p align="center">
+  <img src="./public/favicon.svg" width="64" height="64" alt="Markdan logo" />
+</p>
 
-**English** · A free, lightweight, offline-first Markdown editor for Persian, Arabic, English, and mixed bidirectional text.
+<h1 align="center">Markdan</h1>
 
-**فارسی** · ویرایشگر مارک‌داون رایگان، سبک و آفلاین برای فارسی، عربی، انگلیسی و متن دوجهته.
+<p align="center">Markdown that respects direction</p>
+
+<p align="center"><a href="./README.md">English</a> | <a href="./README.fa.md">فارسی</a></p>
 
 **Live app:** [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/)  
 **Source:** [https://github.com/amiryxe/markdan](https://github.com/amiryxe/markdan)  
 **AI / agent index:** [llms.txt](https://amiryxe.github.io/markdan/llms.txt) · [llms-full.txt](https://amiryxe.github.io/markdan/llms-full.txt)
 
-The name Markdan / مارکدان playfully echoes Persian **گلدان** (flowerpot / vase). The mark is a terracotta vase with a twin-leaf sprout and an **M** carved inside.
+A free, lightweight, offline-first Markdown editor for Persian, Arabic, English, and mixed bidirectional text.
+
+The name Markdan playfully echoes Persian **گلدان** (flowerpot / vase). The mark is a terracotta vase with a twin-leaf sprout and an **M** carved inside.
+
+If Markdan helps you write Persian, Arabic, or mixed-direction Markdown, please [star the repository on GitHub](https://github.com/amiryxe/markdan) ⭐ and share it with someone who still fights their editor.
 
 ## The problem
 
@@ -127,24 +135,10 @@ The published site is [https://amiryxe.github.io/markdan/](https://amiryxe.githu
 
 You can also upload the `dist/` folder to any static host.
 
-## فارسی — چرا مارکدان؟
-
-بیشتر ویرایشگرهای مارک‌داون برای متن لاتین چپ‌به‌راست ساخته شده‌اند. وقتی فارسی یا عربی با انگلیسی مخلوط می‌شود، نقطه‌گذاری، عدد، پرانتز و به‌ویژه **جدول راست‌به‌چپ** به‌هم می‌ریزد. سلول ترکیبی فارسی/عربی + English اغلب ناخوانا می‌شود.
-
-مارکدان جهت سند را از زبان رابط جدا می‌کند:
-
-- رابط سه‌زبانه: فارسی، العربية، English
-- جهت سند: خودکار، راست‌به‌چپ، چپ‌به‌راست
-- جدول RTL با ستون‌هایی که از راست شروع می‌شوند و سلول‌های ترکیبی خوانا
-- قلم پیش‌فرض وزیرمتن؛ قلم‌های دیگر فقط هنگام انتخاب بارگذاری می‌شوند
-- ذخیره محلی در مرورگر، بدون حساب کاربری
-- پیوند اشتراک در hash نشانی (`#z=` و `#text=`) بدون ارسال سند به سرور
-- دستور هوشمند و سرور MCP تا با گفتن «ببر به مارکدان» پیوند قابل کلیک بگیرید
-
-نشانی زنده: [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/)
-
-برای اجرای محلی `npm install` و سپس `npm run dev` را اجرا کنید. برای انتشار، منبع GitHub Pages را روی GitHub Actions بگذارید تا گردش‌کار `.github/workflows/deploy.yml` خروجی `dist/` را منتشر کند.
-
 ## License
 
 Application code is provided for free use. Bundled Persian fonts keep their upstream licenses from `next-persian-fonts`.
+
+---
+
+⭐ If Markdan is useful for RTL, Persian, or Arabic Markdown, a star on [GitHub](https://github.com/amiryxe/markdan) helps other writers find it.
