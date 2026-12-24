@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Markdan" />
     <title>Markdan · مارکدان — RTL Markdown editor for Persian, Arabic, and English</title>
     <meta
       name="description"
@@ -14,7 +18,7 @@
       content="Markdan, مارکدان, ماركدان, Markdown editor, RTL Markdown, Persian Markdown, Arabic Markdown, bidirectional text, bidi, گلدان, ویرایشگر مارک‌داون, محرر ماركداون, RTL tables, GitHub Pages"
     />
     <meta name="author" content="Markdan" />
-    <meta name="theme-color" content="#0F6E6B" />
+    <meta name="theme-color" content="#fafaf9" />
     <meta name="application-name" content="Markdan" />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="https://amiryxe.github.io/markdan/" />
@@ -69,6 +73,9 @@
           document.documentElement.lang = lang;
           document.documentElement.dir = lang === 'fa' || lang === 'ar' ? 'rtl' : 'ltr';
           document.documentElement.style.colorScheme = theme === 'midnight' || theme === 'nordic' || theme === 'rose' ? 'dark' : 'light';
+          var colors = { paper: '#fafaf9', sepia: '#f3e6cf', sage: '#eef3ee', midnight: '#111318', nordic: '#1b242c', rose: '#1c1418' };
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', colors[theme] || '#fafaf9');
         } catch (e) {}
       })();
     </script>

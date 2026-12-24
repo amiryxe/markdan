@@ -155,4 +155,6 @@ export const ar: Record<MessageKey, string> = {
   copyConfig: 'نسخ إعداد MCP',
   promptCopied: 'تم نسخ الموجه',
   configCopied: 'تم نسخ إعداد MCP',
+  installApp: 'تثبيت التطبيق',
+  appInstalled: 'تم تثبيت ماركدان',
 }

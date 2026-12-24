@@ -14,4 +14,4 @@ Source: https://github.com/amiryxe/markdan
 
 ## App
 
-- [Markdan editor](https://amiryxe.github.io/markdan/): Browser Markdown editor with split view, preview, themes, local storage, and hash share links
+- [Markdan editor](https://amiryxe.github.io/markdan/): Browser Markdown editor with split view, preview, themes, local storage, and hash share links. It is an installable PWA and works offline after the first visit, including hash share links.

@@ -54,6 +54,11 @@ import {
 import type { DirectionMode, DocumentRecord, OutlineItem, Settings, UiLang } from './lib/types'
 import markdownCss from './styles/markdown.css?raw'
 
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+
 function welcomeFor(lang: UiLang): string {
   if (lang === 'fa') return welcomeFa
   if (lang === 'ar') return welcomeAr
@@ -98,6 +103,7 @@ export default function App() {
   const [matchCase, setMatchCase] = useState(false)
   const [matchIndex, setMatchIndex] = useState(0)
   const [toast, setToast] = useState('')
+  const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
   const [titleDraft, setTitleDraft] = useState('')
   const [titleEditing, setTitleEditing] = useState(false)
   const titleSnapshot = useRef('')
@@ -144,6 +150,25 @@ export default function App() {
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
+
+  useEffect(() => {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || ('standalone' in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone))
+    if (standalone) return
+    const onPrompt = (event: Event) => {
+      event.preventDefault()
+      setInstallEvent(event as InstallPromptEvent)
+    }
+    const onInstalled = () => {
+      setInstallEvent(null)
+      showToast(t(settings.uiLang, 'appInstalled'))
+    }
+    window.addEventListener('beforeinstallprompt', onPrompt)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [settings.uiLang])
 
   useEffect(() => {
     applyChrome(settings.uiLang, settings.theme)
@@ -637,6 +662,20 @@ export default function App() {
           <button type="button" onClick={() => { window.print(); setMenuOpen(false) }}>{t(lang, 'print')}</button>
           <button type="button" onClick={() => { void copyText(active.content); showToast(t(lang, 'copied')); setMenuOpen(false) }}>{t(lang, 'copyMd')}</button>
           <button type="button" onClick={() => { void copyText(document.querySelector('.markdown-body')?.innerHTML ?? ''); showToast(t(lang, 'copied')); setMenuOpen(false) }}>{t(lang, 'copyHtml')}</button>
+          {installEvent ? (
+            <button
+              type="button"
+              onClick={() => {
+                const promptEvent = installEvent
+                setMenuOpen(false)
+                void promptEvent.prompt().then(() => promptEvent.userChoice).then((choice) => {
+                  if (choice.outcome === 'accepted') setInstallEvent(null)
+                })
+              }}
+            >
+              {t(lang, 'installApp')}
+            </button>
+          ) : null}
           <button type="button" onClick={() => { openWelcome(); setMenuOpen(false) }}>{t(lang, 'welcomeGuide')}</button>
         </div>
       ) : null}

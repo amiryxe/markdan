@@ -155,4 +155,6 @@ export const fa: Record<MessageKey, string> = {
   copyConfig: 'رونوشت پیکربندی MCP',
   promptCopied: 'دستور رونوشت شد',
   configCopied: 'پیکربندی MCP رونوشت شد',
+  installApp: 'نصب برنامه',
+  appInstalled: 'مارکدان نصب شد',
 }

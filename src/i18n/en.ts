@@ -153,6 +153,8 @@ export const en = {
   copyConfig: 'Copy MCP config',
   promptCopied: 'Prompt copied',
   configCopied: 'MCP config copied',
+  installApp: 'Install app',
+  appInstalled: 'Markdan installed',
 } as const
 
 export type MessageKey = keyof typeof en

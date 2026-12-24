@@ -147,10 +147,21 @@ export function createDocument(partial: {
   }
 }
 
+const THEME_COLORS: Record<ThemeId, string> = {
+  paper: '#fafaf9',
+  sepia: '#f3e6cf',
+  sage: '#eef3ee',
+  midnight: '#111318',
+  nordic: '#1b242c',
+  rose: '#1c1418',
+}
+
 export function applyChrome(lang: UiLang, theme: ThemeId): void {
   const root = document.documentElement
   root.lang = lang
   root.dir = isRtlUi(lang) ? 'rtl' : 'ltr'
   root.dataset.theme = theme
   root.style.colorScheme = theme === 'midnight' || theme === 'nordic' || theme === 'rose' ? 'dark' : 'light'
+  const themeMeta = document.querySelector('meta[name="theme-color"]')
+  themeMeta?.setAttribute('content', THEME_COLORS[theme])
 }

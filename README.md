@@ -59,6 +59,7 @@ You can keep an English interface and write Persian, or use an Arabic interface 
 - Trilingual UI: فارسی · العربية · English
 - Six themes: Paper, Sepia, Sage, Midnight, Nordic, Rose dusk
 - Curated Persian and Arabic fonts from [`next-persian-fonts`](https://www.npmjs.com/package/next-persian-fonts)
+- Installable PWA with offline caching for the app shell and fonts
 - Static Vite build for GitHub Pages and any static host
 
 ## Fonts
@@ -107,6 +108,8 @@ node mcp/bin/markdan-mcp.mjs
 ## Privacy
 
 Markdan is offline-first. Documents and settings stay in this browser’s `localStorage`. Share links keep the Markdown in the URL hash. There is no account, no analytics requirement, and no server that stores your writing.
+
+After the first visit, the app can be installed from the browser and opened offline, including share links whose Markdown stays in the URL hash. Fonts you select are cached for later offline use.
 
 ## Run locally
 
