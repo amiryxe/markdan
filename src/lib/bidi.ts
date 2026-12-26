@@ -52,8 +52,10 @@ export function detectDocumentDirection(markdown: string): 'rtl' | 'ltr' {
 export function resolveTableDirection(mode: DirectionMode, tableText: string, documentDir: 'rtl' | 'ltr'): 'rtl' | 'ltr' {
   if (mode === 'rtl') return 'rtl'
   if (mode === 'ltr') return 'ltr'
-  const detected = predominantDirection(tableText, documentDir)
-  return detected
+  const { rtl, ltr } = countStrong(tableText)
+  if (rtl === 0) return ltr === 0 ? documentDir : 'ltr'
+  if (ltr === 0 || documentDir === 'rtl' || rtl >= ltr) return 'rtl'
+  return 'ltr'
 }
 
 export function lineIsFence(line: string): { fence: string } | null {

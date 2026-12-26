@@ -178,7 +178,7 @@ function enhanceDom(root: HTMLElement, mode: DirectionMode, outline: OutlineItem
     const el = node as HTMLElement
     if (el.closest('pre')) return
     if (mode === 'auto') {
-      el.setAttribute('dir', 'auto')
+      el.setAttribute('dir', predominantDirection(el.textContent ?? '', docDir))
     } else {
       el.setAttribute('dir', mode)
     }

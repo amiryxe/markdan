@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { appendMarkdownBlock, highlightPreview, renderLiveBlocks, replaceMarkdownBlock, toggleTaskAtLine } from '../lib/markdown'
+import { predominantDirection } from '../lib/bidi'
 import type { DirectionMode, OutlineItem } from '../lib/types'
 
 interface Props {
@@ -21,12 +22,17 @@ export function LivePreview({ markdown, direction, copyLabel, emptyLabel, hintLa
   const scroller = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const area = useRef<HTMLTextAreaElement>(null)
+  const editTimer = useRef<number | null>(null)
   const [editing, setEditing] = useState<EditState | null>(null)
   const rendered = useMemo(() => renderLiveBlocks(markdown, direction), [markdown, direction])
 
   useEffect(() => {
     onOutline(rendered.outline)
   }, [onOutline, rendered.outline])
+
+  useEffect(() => () => {
+    if (editTimer.current != null) window.clearTimeout(editTimer.current)
+  }, [])
 
   useEffect(() => {
     const node = body.current
@@ -75,7 +81,7 @@ export function LivePreview({ markdown, direction, copyLabel, emptyLabel, hintLa
     <div className="live-editor">
       <textarea
         ref={area}
-        dir="auto"
+        dir={direction === 'auto' ? predominantDirection(state.draft, 'ltr') : direction}
         value={state.draft}
         onChange={(event) => {
           setEditing({ ...state, draft: event.target.value })
@@ -96,13 +102,34 @@ export function LivePreview({ markdown, direction, copyLabel, emptyLabel, hintLa
     </div>
   )
 
+  const cancelPendingEdit = () => {
+    if (editTimer.current != null) {
+      window.clearTimeout(editTimer.current)
+      editTimer.current = null
+    }
+  }
+
   const onBlockClick = (event: MouseEvent<HTMLElement>, startLine: number, endLine: number, source: string) => {
     const target = event.target as HTMLElement
     if (target.closest('a, input.task-checkbox, [data-copy-code]')) return
     const selection = window.getSelection()
     if (selection && !selection.isCollapsed) return
-    if (editing) commit()
-    setEditing({ kind: 'block', startLine, endLine, draft: source })
+    if (event.detail > 1) {
+      cancelPendingEdit()
+      return
+    }
+    cancelPendingEdit()
+    editTimer.current = window.setTimeout(() => {
+      editTimer.current = null
+      const current = window.getSelection()
+      if (current && !current.isCollapsed) return
+      if (editing) commit()
+      setEditing({ kind: 'block', startLine, endLine, draft: source })
+    }, 280)
+  }
+
+  const onBlockDoubleClick = () => {
+    cancelPendingEdit()
   }
 
   const onBodyClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -142,6 +169,7 @@ export function LivePreview({ markdown, direction, copyLabel, emptyLabel, hintLa
                 data-start-line={block.startLine}
                 data-end-line={block.endLine}
                 onClick={(event) => onBlockClick(event, block.startLine, block.endLine, block.source)}
+                onDoubleClick={onBlockDoubleClick}
                 dangerouslySetInnerHTML={{ __html: block.html }}
               />
             )

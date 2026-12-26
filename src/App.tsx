@@ -81,7 +81,13 @@ function findMatches(source: string, query: string, matchCase: boolean): number[
 }
 
 export default function App() {
-  const [settings, setSettings] = useState<Settings>(() => loadSettings())
+  const [settings, setSettings] = useState<Settings>(() => {
+    const loaded = loadSettings()
+    if (typeof window !== 'undefined' && window.innerWidth < 980) {
+      return { ...loaded, sidebarOpen: false, outlineOpen: false }
+    }
+    return loaded
+  })
   const [docs, setDocs] = useState<DocumentRecord[]>(() => {
     const existing = loadDocuments()
     if (existing.length > 0) return existing
@@ -112,16 +118,20 @@ export default function App() {
   const [previewRatio, setPreviewRatio] = useState<number | null>(null)
   const editorRef = useRef<CodeEditorHandle>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const importFileRef = useRef<(file: File) => Promise<void>>(async () => {})
   const saveTimer = useRef<number | null>(null)
   const lang = settings.uiLang
 
-  const active = docs.find((doc) => doc.id === activeId) ?? docs[0]
+  const resolvedActiveId = docs.some((doc) => doc.id === activeId) ? activeId : (docs[0]?.id ?? '')
+  const active = docs.find((doc) => doc.id === resolvedActiveId) ?? docs[0]
   const stats = useMemo(() => computeStats(active?.content ?? ''), [active?.content])
   const matches = useMemo(() => findMatches(active?.content ?? '', findQuery, matchCase), [active?.content, findQuery, matchCase])
 
+  const toastTimer = useRef<number | null>(null)
   const showToast = (message: string, ms = 1800) => {
     setToast(message)
-    window.setTimeout(() => setToast(''), ms)
+    if (toastTimer.current) window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(''), ms)
   }
 
   const updateSettings = (patch: Partial<Settings>) => {
@@ -135,20 +145,13 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!docs.some((doc) => doc.id === activeId) && docs[0]) {
-      setActiveId(docs[0].id)
+    const media = window.matchMedia('(max-width: 979px)')
+    const collapseForNarrow = () => {
+      if (!media.matches) return
+      setSettings((prev) => (prev.sidebarOpen || prev.outlineOpen ? { ...prev, sidebarOpen: false, outlineOpen: false } : prev))
     }
-  }, [docs, activeId])
-
-  useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth < 980) {
-        setSettings((prev) => (prev.sidebarOpen || prev.outlineOpen ? { ...prev, sidebarOpen: false, outlineOpen: false } : prev))
-      }
-    }
-    onResize()
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    media.addEventListener('change', collapseForNarrow)
+    return () => media.removeEventListener('change', collapseForNarrow)
   }, [])
 
   useEffect(() => {
@@ -269,6 +272,10 @@ export default function App() {
     showToast(t(lang, 'imported'))
   }
 
+  useEffect(() => {
+    importFileRef.current = importFile
+  })
+
   const withView = (fn: (view: NonNullable<ReturnType<CodeEditorHandle['view']>>) => void) => {
     const view = editorRef.current?.view()
     if (view) fn(view)
@@ -321,20 +328,23 @@ export default function App() {
         event.preventDefault()
         setFindOpen(true)
       }
-      if (meta && event.key.toLowerCase() === 'b') {
+      const editorReady = Boolean(editorRef.current?.view())
+      const target = event.target as HTMLElement | null
+      const typingOutsideEditor = Boolean(target?.closest('input, textarea, select'))
+      if (editorReady && !typingOutsideEditor && meta && event.key.toLowerCase() === 'b') {
         event.preventDefault()
         withView(formatBold)
       }
-      if (meta && event.key.toLowerCase() === 'i') {
+      if (editorReady && !typingOutsideEditor && meta && event.key.toLowerCase() === 'i') {
         event.preventDefault()
         withView(formatItalic)
       }
-      if (meta && event.key.toLowerCase() === 'k') {
+      if (editorReady && !typingOutsideEditor && meta && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         const url = window.prompt(t(lang, 'linkPrompt'), 'https://')
         if (url) withView((view) => formatLink(view, url))
       }
-      if (meta && event.shiftKey && event.key.toLowerCase() === 'j') {
+      if (editorReady && !typingOutsideEditor && meta && event.shiftKey && event.key.toLowerCase() === 'j') {
         event.preventDefault()
         withView(insertZwnj)
       }
@@ -363,7 +373,7 @@ export default function App() {
       event.preventDefault()
       setDropActive(false)
       const file = event.dataTransfer?.files[0]
-      if (file) void importFile(file)
+      if (file) void importFileRef.current(file)
     }
     window.addEventListener('dragover', onDrag)
     window.addEventListener('dragleave', onLeave)
@@ -373,7 +383,7 @@ export default function App() {
       window.removeEventListener('dragleave', onLeave)
       window.removeEventListener('drop', onDrop)
     }
-  })
+  }, [])
 
   useEffect(() => {
     if (!dragging) return

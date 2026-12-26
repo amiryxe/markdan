@@ -520,7 +520,10 @@ html:is([lang='fa'], [lang='ar']) .pane-head {
 }
 
 .cm-host .cm-content { padding: 16px 8px 40px; color: var(--text); }
-.cm-host .cm-line { color: var(--text); }
+.cm-host .cm-line {
+  color: var(--text);
+  unicode-bidi: isolate;
+}
 .cm-host .cm-gutters {
   background: var(--bg-elev);
   border: 0;
@@ -1011,7 +1014,10 @@ html:is([lang='fa'], [lang='ar']) .pane-head {
 
 @media (max-width: 640px) {
   .header { gap: 6px; }
+  .brand { flex-shrink: 1; }
   .brand strong { font-size: 14px; }
+  .brand div { display: none; }
+  .doc-title-wrap { min-width: 72px; }
   .doc-title { font-size: 13px; }
   .header-actions .text-btn { padding-inline: 6px; }
   .zen-toggle, .share-toggle, .ai-toggle { display: none; }
