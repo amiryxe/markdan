@@ -14,4 +14,4 @@ Source: https://github.com/amiryxe/markdan
 
 ## App
 
-- [Markdan editor](https://amiryxe.github.io/markdan/): Browser Markdown editor with split view, preview, themes, local storage, and hash share links. It is an installable PWA and works offline after the first visit, including hash share links.
+- [Markdan editor](https://amiryxe.github.io/markdan/): Browser Markdown editor with split view, preview, themes, local storage, and hash share links. It is an installable PWA and works offline after the first visit, including hash share links. Split mode can sync scroll. The overflow menu covers local file open and save, rich-text copy, PDF print, and Persian text polish. Settings can export and restore a JSON backup of every local document.

@@ -10,7 +10,7 @@ import { LanguageMenu } from './components/LanguageMenu'
 import { Logo } from './components/Logo'
 import { Outline } from './components/Outline'
 import { LivePreview } from './components/LivePreview'
-import { Preview } from './components/Preview'
+import { Preview, type PreviewHandle } from './components/Preview'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Sidebar } from './components/Sidebar'
 import { StatusBar } from './components/StatusBar'
@@ -36,7 +36,10 @@ import {
   insertText,
   insertZwnj,
 } from './lib/format'
-import { buildStandaloneHtml, copyText, downloadText, safeFilename } from './lib/export'
+import { backupFilename, buildBackup, mergeBackup, parseBackup } from './lib/backup'
+import { buildStandaloneHtml, copyRichText, copyText, downloadText, safeFilename } from './lib/export'
+import { canOpenFilePicker, canSaveFilePicker, isMarkdownFilename, pickLocalMarkdown, pickSaveHandle, writeLocalFile, type LocalFileHandle } from './lib/files'
+import { polishPersian } from './lib/persianPolish'
 import { isRtlUi, welcomeTitle } from './lib/lang'
 import { buildCompressedShareUrl, clearShareHash, decodeShareHash, isShareHash, titleFromShare } from './lib/share'
 import { renderMarkdown } from './lib/markdown'
@@ -115,10 +118,16 @@ export default function App() {
   const titleSnapshot = useRef('')
   const [dragging, setDragging] = useState(false)
   const [dropActive, setDropActive] = useState(false)
-  const [previewRatio, setPreviewRatio] = useState<number | null>(null)
   const editorRef = useRef<CodeEditorHandle>(null)
+  const previewRef = useRef<PreviewHandle>(null)
+  const printRef = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
-  const importFileRef = useRef<(file: File) => Promise<void>>(async () => {})
+  const importFileRef = useRef<(file: File, handle?: LocalFileHandle | null) => Promise<void>>(async () => {})
+  const saveCurrentRef = useRef<() => Promise<void>>(async () => {})
+  const fileHandles = useRef(new Map<string, LocalFileHandle>())
+  const syncLock = useRef<{ source: 'editor' | 'preview'; until: number } | null>(null)
+  const syncFrame = useRef(0)
+  const syncEnabled = useRef(false)
   const saveTimer = useRef<number | null>(null)
   const lang = settings.uiLang
 
@@ -186,6 +195,13 @@ export default function App() {
 
   useEffect(() => {
     if (active) saveActiveId(active.id)
+  }, [active])
+
+  useEffect(() => {
+    const node = printRef.current
+    if (!node || !active) return
+    node.setAttribute('dir', active.direction === 'auto' ? 'auto' : active.direction)
+    node.innerHTML = active.content.trim() ? renderMarkdown(active.content, active.direction).html : ''
   }, [active])
 
   useEffect(() => {
@@ -260,20 +276,66 @@ export default function App() {
     showToast(t(lang, 'sampleLoaded'))
   }
 
-  const importFile = async (file: File) => {
+  const importFile = async (file: File, handle?: LocalFileHandle | null) => {
+    if (!isMarkdownFilename(file.name)) return
     const text = await file.text()
     const doc = createDocument({
       title: file.name.replace(/\.(md|markdown|txt)$/i, '') || t(lang, 'untitled'),
       content: text,
       direction: settings.defaultDirection,
     })
+    if (handle) fileHandles.current.set(doc.id, handle)
     setDocs((prev) => [doc, ...prev])
     setActiveId(doc.id)
     showToast(t(lang, 'imported'))
   }
 
+  const openLocalFile = async () => {
+    if (canOpenFilePicker()) {
+      try {
+        const picked = await pickLocalMarkdown()
+        if (picked) await importFile(picked.file, picked.handle)
+        return
+      } catch {
+        /* fall through to the file input */
+      }
+    }
+    fileRef.current?.click()
+  }
+
+  const saveCurrent = async () => {
+    if (!active) return
+    persistDocs(docs)
+    try {
+      const linked = fileHandles.current.get(active.id)
+      if (linked && (await writeLocalFile(linked, active.content))) {
+        showToast(t(lang, 'savedToFile'))
+        return
+      }
+      if (canSaveFilePicker()) {
+        try {
+          const handle = await pickSaveHandle(safeFilename(active.title, 'md'))
+          if (!handle) return
+          if (await writeLocalFile(handle, active.content)) {
+            fileHandles.current.set(active.id, handle)
+            showToast(t(lang, 'savedToFile'))
+          }
+          return
+        } catch {
+          /* Fall back to a Markdown download when the save picker is unavailable. */
+        }
+      }
+      downloadText(safeFilename(active.title, 'md'), active.content, 'text/markdown')
+      showToast(t(lang, 'exported'))
+    } catch {
+      showToast(t(lang, 'saveFailed'), 2800)
+    }
+  }
+
   useEffect(() => {
     importFileRef.current = importFile
+    saveCurrentRef.current = saveCurrent
+    syncEnabled.current = settings.syncScroll && settings.viewMode === 'split'
   })
 
   const withView = (fn: (view: NonNullable<ReturnType<CodeEditorHandle['view']>>) => void) => {
@@ -321,8 +383,7 @@ export default function App() {
       const meta = event.ctrlKey || event.metaKey
       if (meta && event.key.toLowerCase() === 's') {
         event.preventDefault()
-        persistDocs(docs)
-        showToast(t(lang, 'saved'))
+        void saveCurrentRef.current()
       }
       if (meta && event.key.toLowerCase() === 'f') {
         event.preventDefault()
@@ -362,23 +423,37 @@ export default function App() {
   }, [docs, lang, persistDocs, settings.zenMode])
 
   useEffect(() => {
-    const onDrag = (event: DragEvent) => {
-      if (event.dataTransfer?.types.includes('Files')) {
-        event.preventDefault()
-        setDropActive(true)
-      }
+    let depth = 0
+    const hasFiles = (event: DragEvent) => Boolean(event.dataTransfer?.types.includes('Files'))
+    const onEnter = (event: DragEvent) => {
+      if (!hasFiles(event)) return
+      event.preventDefault()
+      depth += 1
+      setDropActive(true)
     }
-    const onLeave = () => setDropActive(false)
+    const onDrag = (event: DragEvent) => {
+      if (!hasFiles(event)) return
+      event.preventDefault()
+      setDropActive(true)
+    }
+    const onLeave = (event: DragEvent) => {
+      if (!hasFiles(event)) return
+      depth = Math.max(0, depth - 1)
+      if (depth === 0) setDropActive(false)
+    }
     const onDrop = (event: DragEvent) => {
       event.preventDefault()
+      depth = 0
       setDropActive(false)
-      const file = event.dataTransfer?.files[0]
+      const file = [...(event.dataTransfer?.files ?? [])].find((item) => isMarkdownFilename(item.name))
       if (file) void importFileRef.current(file)
     }
+    window.addEventListener('dragenter', onEnter)
     window.addEventListener('dragover', onDrag)
     window.addEventListener('dragleave', onLeave)
     window.addEventListener('drop', onDrop)
     return () => {
+      window.removeEventListener('dragenter', onEnter)
       window.removeEventListener('dragover', onDrag)
       window.removeEventListener('dragleave', onLeave)
       window.removeEventListener('drop', onDrop)
@@ -409,6 +484,48 @@ export default function App() {
   const showPreview = settings.viewMode === 'split' || settings.viewMode === 'preview'
   const showLive = settings.viewMode === 'live'
   const split = settings.viewMode === 'split'
+
+  const syncFrom = (source: 'editor' | 'preview', ratio: number) => {
+    if (!syncEnabled.current) return
+    const now = performance.now()
+    const lock = syncLock.current
+    if (lock && lock.source !== source && now < lock.until) return
+    syncLock.current = { source, until: now + 140 }
+    if (syncFrame.current) cancelAnimationFrame(syncFrame.current)
+    syncFrame.current = requestAnimationFrame(() => {
+      if (source === 'editor') previewRef.current?.scrollToRatio(ratio)
+      else editorRef.current?.scrollToRatio(ratio)
+      syncLock.current = { source, until: performance.now() + 90 }
+    })
+  }
+
+  const polishActive = () => {
+    const next = polishPersian(active.content)
+    if (next === active.content) {
+      showToast(t(lang, 'alreadyClean'))
+      return
+    }
+    if (!editorRef.current?.replaceDocument(next)) replaceContent(next)
+    editorRef.current?.focus()
+    showToast(t(lang, 'polished'))
+  }
+
+  const exportBackup = () => {
+    downloadText(backupFilename(), buildBackup(docs), 'application/json')
+    showToast(t(lang, 'exported'))
+  }
+
+  const importBackup = async (file: File) => {
+    const parsed = parseBackup(await file.text())
+    if (!parsed) {
+      showToast(t(lang, 'backupInvalid'), 2800)
+      return
+    }
+    const merged = mergeBackup(docs, parsed)
+    setDocs(merged.documents)
+    if (merged.imported > 0 && merged.documents[0]) setActiveId(merged.documents[0].id)
+    showToast(`${merged.imported} ${t(lang, 'backupImported')}`)
+  }
 
   const shareCurrent = async () => {
     try {
@@ -594,6 +711,7 @@ export default function App() {
             }}
             onDelete={(id) => {
               if (!window.confirm(t(lang, 'deleteConfirm'))) return
+              fileHandles.current.delete(id)
               setDocs((prev) => {
                 const next = prev.filter((item) => item.id !== id)
                 return next.length > 0 ? next : [createDocument({ title: t(lang, 'untitled'), content: '', direction: settings.defaultDirection })]
@@ -620,9 +738,7 @@ export default function App() {
                 lineNumbers={settings.lineNumbers}
                 onChange={setContent}
                 onCursor={(line, col) => setCursor({ line, col })}
-                onScroll={(ratio) => {
-                  if (settings.syncScroll && split) setPreviewRatio(ratio)
-                }}
+                onScroll={(ratio) => syncFrom('editor', ratio)}
               />
             </section>
           ) : null}
@@ -631,13 +747,14 @@ export default function App() {
             <section className="pane">
               {split ? <div className="pane-label">{t(lang, 'preview')}</div> : null}
               <Preview
+                ref={previewRef}
                 markdown={active.content}
                 direction={active.direction}
                 copyLabel={t(lang, 'copyCode')}
                 emptyLabel={t(lang, 'emptyPreview')}
                 onOutline={setOutline}
                 onToggleTask={replaceContent}
-                scrollRatio={settings.syncScroll ? previewRatio : null}
+                onScroll={(ratio) => syncFrom('preview', ratio)}
               />
             </section>
           ) : null}
@@ -664,14 +781,17 @@ export default function App() {
 
       {menuOpen ? (
         <div className="menu">
-          <button type="button" onClick={() => { void shareCurrent(); setMenuOpen(false) }}>{t(lang, 'shareLink')}</button>
-          <button type="button" onClick={() => { setAiOpen(true); setMenuOpen(false) }}>{t(lang, 'aiMcp')}</button>
-          <button type="button" onClick={() => { fileRef.current?.click(); setMenuOpen(false) }}>{t(lang, 'import')}</button>
+          <button type="button" onClick={() => { void saveCurrent(); setMenuOpen(false) }}>{t(lang, 'save')}</button>
+          <button type="button" onClick={() => { void openLocalFile(); setMenuOpen(false) }}>{t(lang, 'import')}</button>
           <button type="button" onClick={() => { downloadText(safeFilename(active.title, 'md'), active.content, 'text/markdown'); setMenuOpen(false) }}>{t(lang, 'exportMd')}</button>
           <button type="button" onClick={() => { exportHtml(); setMenuOpen(false) }}>{t(lang, 'exportHtml')}</button>
-          <button type="button" onClick={() => { window.print(); setMenuOpen(false) }}>{t(lang, 'print')}</button>
+          <button type="button" onClick={() => { setMenuOpen(false); window.print() }}>{t(lang, 'print')}</button>
           <button type="button" onClick={() => { void copyText(active.content); showToast(t(lang, 'copied')); setMenuOpen(false) }}>{t(lang, 'copyMd')}</button>
-          <button type="button" onClick={() => { void copyText(document.querySelector('.markdown-body')?.innerHTML ?? ''); showToast(t(lang, 'copied')); setMenuOpen(false) }}>{t(lang, 'copyHtml')}</button>
+          <button type="button" onClick={() => { void copyRichText(active.content, active.direction).then(() => showToast(t(lang, 'copied'))); setMenuOpen(false) }}>{t(lang, 'copyRich')}</button>
+          <button type="button" onClick={() => { void copyText(document.querySelector('.preview-scroll .markdown-body')?.innerHTML ?? printRef.current?.innerHTML ?? ''); showToast(t(lang, 'copied')); setMenuOpen(false) }}>{t(lang, 'copyHtml')}</button>
+          <button type="button" onClick={() => { polishActive(); setMenuOpen(false) }}>{t(lang, 'polishPersian')}</button>
+          <button type="button" onClick={() => { void shareCurrent(); setMenuOpen(false) }}>{t(lang, 'shareLink')}</button>
+          <button type="button" onClick={() => { setAiOpen(true); setMenuOpen(false) }}>{t(lang, 'aiMcp')}</button>
           {installEvent ? (
             <button
               type="button"
@@ -699,6 +819,8 @@ export default function App() {
           onChange={updateSettings}
           onClose={() => setSettingsOpen(false)}
           onWelcome={() => { openWelcome(); setSettingsOpen(false) }}
+          onExportBackup={exportBackup}
+          onImportBackup={(file) => { void importBackup(file) }}
         />
       ) : null}
 
@@ -725,6 +847,10 @@ export default function App() {
           event.target.value = ''
         }}
       />
+
+      <div className="print-root" aria-hidden="true">
+        <div className="markdown-body" ref={printRef} />
+      </div>
 
       {dropActive ? <div className="drop-overlay">{t(lang, 'dropHint')}</div> : null}
       {toast ? <div className="toast">{toast}</div> : null}

@@ -13,10 +13,13 @@ interface Props {
   onChange: (patch: Partial<Settings>) => void
   onClose: () => void
   onWelcome: () => void
+  onExportBackup: () => void
+  onImportBackup: (file: File) => void
 }
 
-export function SettingsPanel({ lang, settings, onChange, onClose, onWelcome }: Props) {
+export function SettingsPanel({ lang, settings, onChange, onClose, onWelcome, onExportBackup, onImportBackup }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
+  const backupRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -191,6 +194,25 @@ export function SettingsPanel({ lang, settings, onChange, onClose, onWelcome }: 
               <input type="checkbox" checked={settings.syncScroll} onChange={(event) => onChange({ syncScroll: event.target.checked })} />
             </label>
             <button type="button" className="text-btn settings-welcome" onClick={onWelcome}>{t(lang, 'welcomeGuide')}</button>
+          </section>
+
+          <section className="settings-section">
+            <h3>{t(lang, 'dataBackup')}</h3>
+            <div className="settings-backup">
+              <button type="button" className="text-btn" onClick={onExportBackup}>{t(lang, 'exportBackup')}</button>
+              <button type="button" className="text-btn" onClick={() => backupRef.current?.click()}>{t(lang, 'importBackup')}</button>
+            </div>
+            <input
+              ref={backupRef}
+              className="hidden-file"
+              type="file"
+              accept="application/json,.json"
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                if (file) onImportBackup(file)
+                event.target.value = ''
+              }}
+            />
           </section>
         </div>
 

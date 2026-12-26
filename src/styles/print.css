@@ -1,14 +1,102 @@
+.print-root {
+  display: none;
+}
+
 @media print {
-  .header, .toolbar, .sidebar, .outline, .status, .findbar, .divider, .pane-label, .menu, .toast, .drop-overlay, .zen-bar, .cm-host {
+  @page {
+    margin: 16mm 15mm;
+  }
+
+  .header,
+  .toolbar,
+  .sidebar,
+  .outline,
+  .status,
+  .findbar,
+  .divider,
+  .pane-label,
+  .menu,
+  .toast,
+  .drop-overlay,
+  .zen-bar,
+  .cm-host,
+  .workspace,
+  .overlay,
+  .settings,
+  .modal,
+  .table-dialog {
     display: none !important;
   }
 
-  .app, .workspace, .editor-shell, .pane, .preview-scroll {
+  html,
+  body,
+  #root,
+  .app {
     display: block !important;
     height: auto !important;
     overflow: visible !important;
+    background: #fff !important;
+    color: #111 !important;
   }
 
-  .preview-inner { max-width: none; padding: 0; }
-  body { background: white; color: black; }
+  .print-root {
+    display: block !important;
+    color: #111;
+    background: #fff;
+    font-family: 'Vazirmatn Variable', Vazirmatn, 'Noto Naskh Arabic', sans-serif;
+    font-size: 12pt;
+    line-height: 1.7;
+  }
+
+  .print-root .markdown-body {
+    max-width: none;
+    color: #111;
+  }
+
+  .print-root .markdown-body h1,
+  .print-root .markdown-body h2,
+  .print-root .markdown-body h3,
+  .print-root .markdown-body h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-root .markdown-body table,
+  .print-root .markdown-body pre,
+  .print-root .markdown-body .code-block,
+  .print-root .markdown-body blockquote,
+  .print-root .markdown-body .callout,
+  .print-root .markdown-body img {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-root .markdown-body table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-root .markdown-body th,
+  .print-root .markdown-body td {
+    border: 1px solid #bbb;
+    color: #111;
+    background: transparent;
+  }
+
+  .print-root .markdown-body pre,
+  .print-root .markdown-body code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+    white-space: pre-wrap;
+  }
+
+  .print-root .markdown-body a {
+    color: #111;
+    text-decoration: underline;
+  }
+
+  .print-root .markdown-body img {
+    max-width: 100%;
+  }
 }

@@ -49,11 +49,12 @@ You can keep an English interface and write Persian, or use an Arabic interface 
 
 ## Features
 
-- Split, editor-only, preview-only, and focus modes
+- Split, editor-only, preview-only, and focus modes, with optional sync scroll
 - GFM tables, task lists, strikethrough, footnotes, and callouts
 - Multiple documents in `localStorage`, autosave, search, rename, duplicate, delete
-- Heading outline, find and replace, drag-and-drop import
-- Export Markdown, export HTML, copy Markdown, copy HTML, print / PDF
+- Heading outline, find and replace, drag-and-drop import, local file open, and Save / Save As
+- Export Markdown, export HTML, copy Markdown, copy rich text, copy HTML, print / PDF
+- Persian text polish, plus JSON backup and restore for every local document
 - Client-side share links (`#z=` compressed, `#text=` / `#md=` plain) that never leave the browser hash
 - Smart Prompt and a zero-dependency MCP server so an AI chat can answer “open in Markdan” / «ببر به مارکدان» / «افتحه في ماركدان» with a clickable link
 - Trilingual UI: فارسی · العربية · English

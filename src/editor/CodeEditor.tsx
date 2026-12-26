@@ -11,6 +11,8 @@ import { bidiExtension } from './bidiExtension'
 export interface CodeEditorHandle {
   view: () => EditorView | null
   setContent: (value: string) => void
+  replaceDocument: (value: string) => boolean
+  scrollToRatio: (ratio: number) => void
   focus: () => void
 }
 
@@ -77,6 +79,25 @@ export const CodeEditor = forwardRef<CodeEditorHandle, Props>(function CodeEdito
         changes: { from: 0, to: current.length, insert: next },
       })
       applyingExternal.current = false
+    },
+    replaceDocument: (next: string) => {
+      const view = viewRef.current
+      if (!view) return false
+      const current = view.state.doc.toString()
+      if (current === next) return true
+      const anchor = Math.min(view.state.selection.main.anchor, next.length)
+      view.dispatch({
+        changes: { from: 0, to: current.length, insert: next },
+        selection: { anchor },
+      })
+      return true
+    },
+    scrollToRatio: (ratio: number) => {
+      const view = viewRef.current
+      if (!view) return
+      const scroller = view.scrollDOM
+      const max = scroller.scrollHeight - scroller.clientHeight
+      scroller.scrollTop = max <= 0 ? 0 : max * Math.min(1, Math.max(0, ratio))
     },
     focus: () => viewRef.current?.focus(),
   }))

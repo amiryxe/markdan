@@ -1,6 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import { highlightPreview, renderMarkdown, toggleTaskAtLine } from '../lib/markdown'
 import type { DirectionMode, OutlineItem } from '../lib/types'
+
+export interface PreviewHandle {
+  scrollToRatio: (ratio: number) => void
+}
 
 interface Props {
   markdown: string
@@ -9,12 +13,29 @@ interface Props {
   emptyLabel: string
   onOutline: (items: OutlineItem[]) => void
   onToggleTask: (next: string) => void
-  scrollRatio?: number | null
+  onScroll?: (ratio: number) => void
 }
 
-export function Preview({ markdown, direction, copyLabel, emptyLabel, onOutline, onToggleTask, scrollRatio }: Props) {
+export const Preview = forwardRef<PreviewHandle, Props>(function Preview(
+  { markdown, direction, copyLabel, emptyLabel, onOutline, onToggleTask, onScroll },
+  ref,
+) {
   const scroller = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
+  const onScrollRef = useRef(onScroll)
+
+  useEffect(() => {
+    onScrollRef.current = onScroll
+  }, [onScroll])
+
+  useImperativeHandle(ref, () => ({
+    scrollToRatio: (ratio: number) => {
+      const el = scroller.current
+      if (!el) return
+      const max = el.scrollHeight - el.clientHeight
+      el.scrollTop = max <= 0 ? 0 : max * Math.min(1, Math.max(0, ratio))
+    },
+  }))
 
   useEffect(() => {
     const node = body.current
@@ -34,11 +55,15 @@ export function Preview({ markdown, direction, copyLabel, emptyLabel, onOutline,
   }, [markdown, direction, copyLabel, onOutline])
 
   useEffect(() => {
-    if (scrollRatio == null || !scroller.current) return
     const el = scroller.current
-    const max = el.scrollHeight - el.clientHeight
-    el.scrollTop = max * scrollRatio
-  }, [scrollRatio])
+    if (!el) return
+    const handleScroll = () => {
+      const max = el.scrollHeight - el.clientHeight
+      onScrollRef.current?.(max <= 0 ? 0 : el.scrollTop / max)
+    }
+    el.addEventListener('scroll', handleScroll, { passive: true })
+    return () => el.removeEventListener('scroll', handleScroll)
+  }, [])
 
   useEffect(() => {
     const node = body.current
@@ -68,4 +93,4 @@ export function Preview({ markdown, direction, copyLabel, emptyLabel, onOutline,
       </div>
     </div>
   )
-}
+})
