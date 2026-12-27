@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify'
 import MarkdownIt from 'markdown-it'
 import type { Token } from 'markdown-it'
-import { detectDocumentDirection, predominantDirection, resolveTableCellDirection, resolveTableDirection } from './bidi'
+import { detectDocumentDirection, resolveBlockDirection, resolveTableCellDirection, resolveTableDirection } from './bidi'
 import { slugify } from './stats'
 import type { DirectionMode, OutlineItem } from './types'
 
@@ -178,7 +178,7 @@ function enhanceDom(root: HTMLElement, mode: DirectionMode, outline: OutlineItem
     const el = node as HTMLElement
     if (el.closest('pre')) return
     if (mode === 'auto') {
-      el.setAttribute('dir', predominantDirection(el.textContent ?? '', docDir))
+      el.setAttribute('dir', resolveBlockDirection(mode, el.textContent ?? '', docDir))
     } else {
       el.setAttribute('dir', mode)
     }
@@ -186,7 +186,7 @@ function enhanceDom(root: HTMLElement, mode: DirectionMode, outline: OutlineItem
 
   root.querySelectorAll('ul, ol').forEach((list) => {
     const el = list as HTMLElement
-    if (mode === 'auto') el.setAttribute('dir', predominantDirection(el.textContent ?? '', docDir))
+    if (mode === 'auto') el.setAttribute('dir', resolveBlockDirection(mode, el.textContent ?? '', docDir))
     else el.setAttribute('dir', mode)
   })
 

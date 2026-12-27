@@ -69,6 +69,17 @@ export function resolveTableCellDirection(mode: DirectionMode, cellText: string,
   return rtl >= ltr ? 'rtl' : 'ltr'
 }
 
+export function resolveBlockDirection(mode: DirectionMode, text: string, docDir: 'rtl' | 'ltr'): 'rtl' | 'ltr' {
+  if (mode === 'rtl') return 'rtl'
+  if (mode === 'ltr') return 'ltr'
+  const { rtl, ltr } = countStrong(text)
+  if (rtl === 0 && ltr === 0) return docDir
+  if (rtl === 0) return 'ltr'
+  if (ltr === 0) return 'rtl'
+  if (docDir === 'rtl') return 'rtl'
+  return firstStrongDirection(text) ?? (rtl >= ltr ? 'rtl' : 'ltr')
+}
+
 export function lineIsFence(line: string): { fence: string } | null {
   const match = line.match(/^\s{0,3}(`{3,}|~{3,})/)
   return match ? { fence: match[1] } : null

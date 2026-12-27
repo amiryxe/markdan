@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { appendMarkdownBlock, highlightPreview, renderLiveBlocks, replaceMarkdownBlock, toggleTaskAtLine } from '../lib/markdown'
-import { predominantDirection } from '../lib/bidi'
+import { detectDocumentDirection, resolveBlockDirection } from '../lib/bidi'
 import type { DirectionMode, OutlineItem } from '../lib/types'
 
 interface Props {
@@ -81,7 +81,7 @@ export function LivePreview({ markdown, direction, copyLabel, emptyLabel, hintLa
     <div className="live-editor">
       <textarea
         ref={area}
-        dir={direction === 'auto' ? predominantDirection(state.draft, 'ltr') : direction}
+        dir={resolveBlockDirection(direction, state.draft, direction === 'auto' ? detectDocumentDirection(markdown) : direction)}
         value={state.draft}
         onChange={(event) => {
           setEditing({ ...state, draft: event.target.value })
