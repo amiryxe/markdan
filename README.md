@@ -14,8 +14,6 @@
 
 A free, lightweight, offline-first Markdown editor for Persian, Arabic, English, and mixed bidirectional text.
 
-The name Markdan playfully echoes Persian **گلدان** (flowerpot / vase). The mark is a terracotta vase with a twin-leaf sprout and an **M** carved inside.
-
 If Markdan helps you write Persian, Arabic, or mixed-direction Markdown, please [star the repository on GitHub](https://github.com/amiryxe/markdan) ⭐ and share it with someone who still fights their editor.
 
 ## The problem
@@ -37,10 +35,10 @@ Markdan treats **document direction** as a first-class setting, separate from th
 | --- | --- |
 | Interface language | فارسی, العربية, or English. Persian and Arabic chrome is RTL. |
 | Document direction | **Auto**, **RTL**, or **LTR**, independent of the UI language. |
-| Auto mode | Each block is detected on its own with `dir="auto"` and `unicode-bidi: plaintext`. |
+| Auto mode | Headings, paragraphs, lists, and blockquotes each get an explicit direction, and Live-mode inline edits follow the same rule. A block with only English stays LTR, a block with only Persian or Arabic stays RTL, and a mixed Persian + English block in an RTL document stays RTL, even when English letters outnumber Persian ones (for example `۳.۱ معماری دووجهی (Dual-Surface Experience)`). In an LTR document, a mixed block follows its first strong letter. |
 | Mixed paragraphs | Punctuation, numbers, and Latin runs stay in a readable order. |
 | RTL tables | A predominantly RTL table is laid out `dir="rtl"`, so columns start on the right. |
-| Mixed table cells | Each cell uses `dir="auto"` and plaintext bidi, so Persian/Arabic + English stay intact. |
+| Mixed table cells | Each cell gets its own direction with `unicode-bidi: isolate`. A cell with only English stays LTR, and a mixed Persian/Arabic + English cell in an RTL table stays RTL, even when it starts with an English brand or term. |
 | Alignment | Logical `start` / `center` / `end` map to the correct physical edge from the table direction. |
 | Code | Inline code and fenced blocks stay LTR and isolated from surrounding RTL text. |
 | ZWNJ | Persian نیم‌فاصله (U+200C) is preserved. Insert it from the toolbar or `Ctrl+Shift+J`. |
@@ -49,10 +47,11 @@ You can keep an English interface and write Persian, or use an Arabic interface 
 
 ## Features
 
-- Split, editor-only, preview-only, and focus modes, with optional sync scroll
+- Four view modes: Split, editor only, preview only, and Live (click a rendered block to edit its Markdown in place), plus focus mode. Split mode has optional two-way sync scroll
 - GFM tables, task lists, strikethrough, footnotes, and callouts
+- Mermaid diagrams (`` ```mermaid ``) rendered as themed, interactive diagrams with zoom, pan, fullscreen, and SVG download, loaded only when a document contains one
 - Multiple documents in `localStorage`, autosave, search, rename, duplicate, delete
-- Heading outline, find and replace, drag-and-drop import, local file open, and Save / Save As
+- Heading outline, find and replace, drag-and-drop import, local file open, and Save
 - Export Markdown, export HTML, copy Markdown, copy rich text, copy HTML, print / PDF
 - Persian text polish, plus JSON backup and restore for every local document
 - Client-side share links (`#z=` compressed, `#text=` / `#md=` plain) that never leave the browser hash
@@ -62,6 +61,30 @@ You can keep an English interface and write Persian, or use an Arabic interface 
 - Curated Persian and Arabic fonts from [`next-persian-fonts`](https://www.npmjs.com/package/next-persian-fonts)
 - Installable PWA with offline caching for the app shell and fonts
 - Static Vite build for GitHub Pages and any static host
+
+## Mermaid diagrams
+
+A fenced code block tagged `` ```mermaid `` is rendered as a diagram instead of source code.
+
+- **Lazy-loaded:** Mermaid is downloaded only when a document actually contains a `` ```mermaid `` block. Documents without diagrams download none of it, and the PWA app shell does not precache it upfront; it is cached at runtime once a diagram needs it.
+- **Themed:** diagrams follow the active theme across all six light and dark themes, and use the selected preview font, including Persian and Arabic faces.
+- **Interactive viewer:** each rendered diagram gets a compact toolbar:
+  - Zoom with `−`, the current percentage, and `+`, from 50% to 300%. Click the percentage to reset to 100%, or zoom with `Ctrl/Cmd` + wheel.
+  - Drag to pan a zoomed-in diagram.
+  - Fullscreen view with its own zoom, pan, and download controls. `Esc` or a click outside the dialog closes it.
+  - Toggle between the diagram and its Mermaid source.
+  - Download the diagram as `diagram.svg`, and copy the source.
+- **Syntax errors:** if a diagram cannot be rendered, the block shows its source with a short note instead.
+- **Everywhere:** diagrams render in Preview, Live mode, and print / PDF. Print output hides the toolbar and prints the diagram itself, even if the code view is open.
+
+## Views, files, and export
+
+- **Live mode** shows the rendered document and lets you edit it in place. Click a block to open its Markdown source, then press `Esc` or `Ctrl/Cmd+Enter`, or click **Done**. Clicking the empty area at the end adds a new block. Task-list checkboxes can be ticked directly.
+- **Sync scroll** in Split mode works both ways: scrolling the editor moves the preview, and scrolling the preview moves the editor. Turn it off in Settings if you prefer.
+- **Local files:** drop a `.md`, `.markdown`, or `.txt` file anywhere on the window, or use **Open file**. `Ctrl/Cmd+S` writes straight back to a file opened this way when the browser supports the File System Access API (Chrome, Edge, and other Chromium browsers). Otherwise, or for documents that are not linked to a file, Save asks where to save or downloads the Markdown.
+- **Copy rich text** puts formatted HTML on the clipboard and keeps the text direction, so pasting into Google Docs, Word, or email keeps Persian and Arabic paragraphs and tables right-to-left. **Export PDF / Print** opens the browser print dialog with a clean print layout.
+- **Polish Persian text** converts Arabic ي and ك to Persian ی and ک, inserts نیم‌فاصله (ZWNJ) in common forms such as «می رود» → «می‌رود» and «کتاب ها» → «کتاب‌ها», and removes spaces before `،` `؛` `؟`. Code blocks, inline code, links, URLs, HTML tags, and front matter are left alone. The change is one editor step, so `Ctrl/Cmd+Z` undoes it.
+- **Data / Backup** in Settings exports every local document as one JSON file and restores it later, for example in another browser. Restore merges the backup with your current documents and skips exact duplicates.
 
 ## Fonts
 

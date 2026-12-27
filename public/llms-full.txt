@@ -13,10 +13,10 @@ Markdan treats direction as a document property, not as a side effect of the int
 ## How Markdan solves it
 
 - Document direction is Auto, RTL, or LTR, independent of the UI language.
-- In Auto mode, each Markdown block gets `dir="auto"` and `unicode-bidi: plaintext`.
+- In Auto mode, headings, paragraphs, lists, and blockquotes get an explicit direction from `resolveBlockDirection`, and Live-mode inline edits use the same rule. A block with only English stays LTR, a block with only Persian or Arabic stays RTL, and a mixed Persian + English block in an RTL document stays RTL, even when English letters outnumber Persian ones (for example `۳.۱ معماری دووجهی (Dual-Surface Experience)`). In an LTR document, a mixed block follows its first strong letter.
 - Forced RTL or LTR applies one direction to the document while code stays LTR.
 - Tables inspect cell text. If the table is predominantly RTL, the table is `dir="rtl"` so columns start on the right.
-- Table cells use `dir="auto"` and `unicode-bidi: plaintext`, so mixed Persian/Arabic + English cells keep their internal order.
+- Table cells get their own direction from `resolveTableCellDirection` with `unicode-bidi: isolate`. A cell with only English stays LTR, while a mixed Persian/Arabic + English cell in an RTL table stays RTL, even when it starts with an English brand or term.
 - Logical alignments (`start` / `center` / `end`) map to physical left/right from the table direction.
 - Fenced code and inline code stay LTR and isolated from surrounding RTL text.
 - Persian ZWNJ (U+200C, نیم‌فاصله) is preserved. Insert it from the toolbar or with Ctrl+Shift+J.
@@ -35,8 +35,24 @@ Markdan treats direction as a document property, not as a side effect of the int
 - GitHub-flavored tables, task lists, strikethrough
 - Footnotes and callouts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`)
 - Fenced code with highlighting
+- Mermaid diagrams (`` ```mermaid ``), lazy-loaded and rendered with an interactive viewer (see below)
 - Heading outline, find and replace, import `.md` / `.markdown` / `.txt`
 - Export Markdown, export HTML, copy Markdown, copy HTML, print / PDF
+
+## Mermaid diagrams
+
+- A fenced code block tagged `` ```mermaid `` is rendered as an SVG diagram in Preview, Live mode, and print / PDF.
+- Lazy-loaded: the `mermaid` package is imported only when a rendered document contains a `` ```mermaid `` block, so documents without diagrams download 0 bytes of it. The PWA precaches only the app shell; Mermaid and its diagram chunks are cached at runtime by the `markdan-lazy-assets` route once a document needs them.
+- Themed: diagrams use Mermaid's `base` theme with colors read from the active Markdan theme, across all six light and dark themes, and the selected preview font, including Persian and Arabic faces. They re-render when the theme or font changes.
+- Viewer controls on each rendered diagram (no extra dependencies, labels in فارسی / العربية / English):
+  - Zoom out, percentage, zoom in: 50% to 300% in 25% steps. Clicking the percentage resets to 100%. `Ctrl/Cmd` + wheel zooms toward the pointer; a plain wheel still scrolls the page.
+  - Drag to pan once the diagram is zoomed above 100% (always available in fullscreen).
+  - Fullscreen overlay with zoom, pan, and SVG download. `Esc`, the close button, or a click outside the dialog closes it.
+  - Toggle between the diagram and its Mermaid source.
+  - Download the diagram as `diagram.svg`.
+  - Copy the Mermaid source.
+- Syntax errors fall back to showing the source with a short localized note; the viewer controls appear only for successfully rendered diagrams.
+- Print / PDF hides the toolbar and fullscreen overlay, resets zoom and pan, and prints the diagram even if the code view is open.
 
 ## Fonts
 
@@ -66,6 +82,7 @@ Dark: Midnight, Nordic, Rose dusk.
 - Vite + React + TypeScript
 - CodeMirror 6 source editor with per-line direction
 - markdown-it preview sanitized with DOMPurify
+- Mermaid for diagrams, loaded on demand as a lazy chunk
 - `next-persian-fonts` for Persian/Arabic webfonts
 - Static build with `base: './'` for GitHub Pages project sites
 
@@ -116,7 +133,3 @@ npm run preview
 GitHub Pages workflow: `.github/workflows/deploy.yml`.
 Push to `main` or run the workflow manually. Pages source should be GitHub Actions.
 The published site is https://amiryxe.github.io/markdan/.
-
-## Name
-
-Markdan / مارکدان is a Markdown editor. In Persian the name playfully echoes گلدان, a flowerpot or vase. The mark is a terracotta vase with a twin-leaf sprout and an M carved inside.
