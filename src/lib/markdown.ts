@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify'
 import MarkdownIt from 'markdown-it'
 import type { Token } from 'markdown-it'
-import { detectDocumentDirection, predominantDirection, resolveTableDirection } from './bidi'
+import { detectDocumentDirection, predominantDirection, resolveTableCellDirection, resolveTableDirection } from './bidi'
 import { slugify } from './stats'
 import type { DirectionMode, OutlineItem } from './types'
 
@@ -202,7 +202,7 @@ function enhanceDom(root: HTMLElement, mode: DirectionMode, outline: OutlineItem
     table.setAttribute('dir', tableDir)
     table.querySelectorAll('th, td').forEach((cell) => {
       const el = cell as HTMLElement
-      el.setAttribute('dir', 'auto')
+      el.setAttribute('dir', resolveTableCellDirection(mode, el.textContent ?? '', tableDir))
       const align = logicalAlign(el.getAttribute('style')) ?? 'start'
       el.style.textAlign = physicalAlign(align, tableDir)
     })

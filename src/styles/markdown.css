@@ -75,7 +75,7 @@
 .markdown-body th, .markdown-body td {
   border: 1px solid var(--border);
   padding: 0.5em 0.7em;
-  unicode-bidi: plaintext;
+  unicode-bidi: isolate;
   vertical-align: top;
   overflow-wrap: break-word;
   word-break: normal;
