@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { appendMarkdownBlock, highlightPreview, renderLiveBlocks, replaceMarkdownBlock, toggleTaskAtLine } from '../lib/markdown'
 import { detectDocumentDirection, resolveBlockDirection } from '../lib/bidi'
-import type { DirectionMode, OutlineItem } from '../lib/types'
+import { renderMermaidDiagrams } from '../lib/mermaid'
+import type { DirectionMode, OutlineItem, ThemeId } from '../lib/types'
 
 interface Props {
   markdown: string
   direction: DirectionMode
+  theme: ThemeId
   copyLabel: string
   emptyLabel: string
   hintLabel: string
@@ -18,7 +20,7 @@ type EditState =
   | { kind: 'block'; startLine: number; endLine: number; draft: string }
   | { kind: 'append'; draft: string }
 
-export function LivePreview({ markdown, direction, copyLabel, emptyLabel, hintLabel, doneLabel, onOutline, onChange }: Props) {
+export function LivePreview({ markdown, direction, theme, copyLabel, emptyLabel, hintLabel, doneLabel, onOutline, onChange }: Props) {
   const scroller = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const area = useRef<HTMLTextAreaElement>(null)
@@ -41,7 +43,10 @@ export function LivePreview({ markdown, direction, copyLabel, emptyLabel, hintLa
       button.textContent = copyLabel
     })
     void highlightPreview(node)
-  }, [copyLabel, rendered, editing])
+    const controller = new AbortController()
+    void renderMermaidDiagrams(node, { signal: controller.signal })
+    return () => controller.abort()
+  }, [copyLabel, rendered, editing, theme])
 
   useEffect(() => {
     if (!editing) return

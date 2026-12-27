@@ -158,3 +158,53 @@
 :root[data-theme='midnight'] .hljs-number,
 :root[data-theme='nordic'] .hljs-number,
 :root[data-theme='rose'] .hljs-number { color: #e0b080; }
+
+/* Mermaid diagrams (lazy-rendered; the source stays visible until the SVG is ready) */
+.markdown-body .mermaid-block {
+  background: var(--bg-elev);
+}
+
+.markdown-body .mermaid-diagram {
+  overflow-x: auto;
+  padding: 12px;
+}
+
+.markdown-body .mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.markdown-body .mermaid-diagram svg foreignObject,
+.markdown-body .mermaid-diagram svg .nodeLabel,
+.markdown-body .mermaid-diagram svg .edgeLabel {
+  font-family: var(--preview-font);
+}
+
+.markdown-body .mermaid-source[hidden] {
+  display: none;
+}
+
+.markdown-body .mermaid-error {
+  padding: 6px 12px;
+  border-block-start: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media print {
+  .markdown-body .mermaid-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .markdown-body .mermaid-diagram {
+    overflow: visible;
+  }
+
+  .markdown-body .code-toolbar .code-copy,
+  .markdown-body .mermaid-error {
+    display: none;
+  }
+}

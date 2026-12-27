@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import { highlightPreview, renderMarkdown, toggleTaskAtLine } from '../lib/markdown'
-import type { DirectionMode, OutlineItem } from '../lib/types'
+import { renderMermaidDiagrams } from '../lib/mermaid'
+import type { DirectionMode, OutlineItem, ThemeId } from '../lib/types'
 
 export interface PreviewHandle {
   scrollToRatio: (ratio: number) => void
@@ -9,6 +10,7 @@ export interface PreviewHandle {
 interface Props {
   markdown: string
   direction: DirectionMode
+  theme: ThemeId
   copyLabel: string
   emptyLabel: string
   onOutline: (items: OutlineItem[]) => void
@@ -17,7 +19,7 @@ interface Props {
 }
 
 export const Preview = forwardRef<PreviewHandle, Props>(function Preview(
-  { markdown, direction, copyLabel, emptyLabel, onOutline, onToggleTask, onScroll },
+  { markdown, direction, theme, copyLabel, emptyLabel, onOutline, onToggleTask, onScroll },
   ref,
 ) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -52,7 +54,10 @@ export const Preview = forwardRef<PreviewHandle, Props>(function Preview(
       button.textContent = copyLabel
     })
     void highlightPreview(node)
-  }, [markdown, direction, copyLabel, onOutline])
+    const controller = new AbortController()
+    void renderMermaidDiagrams(node, { signal: controller.signal })
+    return () => controller.abort()
+  }, [markdown, direction, theme, copyLabel, onOutline])
 
   useEffect(() => {
     const el = scroller.current

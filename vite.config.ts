@@ -42,12 +42,20 @@ export default defineConfig({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
+        // Only the initial app shell is precached. Lazy chunks (highlight.js languages,
+        // optional fonts, and Mermaid with its diagram chunks) are cached at runtime
+        // by the 'markdan-lazy-assets' route once a document actually needs them.
         globPatterns: [
           'index.html',
           'manifest.webmanifest',
           'favicon.svg',
           'icons/*.png',
-          'assets/*.{js,css}',
+          'assets/index-*.{js,css}',
+          'assets/react-*.js',
+          'assets/editor-*.js',
+          'assets/markup-*.js',
+          'assets/rolldown-runtime-*.js',
+          'assets/workbox-window*.js',
           'assets/Vazirmatn*.woff2',
         ],
         globIgnores: [

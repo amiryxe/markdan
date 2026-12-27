@@ -99,4 +99,22 @@
   .print-root .markdown-body img {
     max-width: 100%;
   }
+
+  .print-root .markdown-body .mermaid-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-root .markdown-body .mermaid-diagram {
+    overflow: visible;
+  }
+
+  .print-root .markdown-body .mermaid-diagram svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .print-root .markdown-body .code-toolbar {
+    display: none;
+  }
 }

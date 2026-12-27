@@ -43,6 +43,7 @@ import { polishPersian } from './lib/persianPolish'
 import { isRtlUi, welcomeTitle } from './lib/lang'
 import { buildCompressedShareUrl, clearShareHash, decodeShareHash, isShareHash, titleFromShare } from './lib/share'
 import { renderMarkdown } from './lib/markdown'
+import { renderMermaidDiagrams } from './lib/mermaid'
 import { computeStats, titleFromContent } from './lib/stats'
 import {
   applyChrome,
@@ -202,7 +203,10 @@ export default function App() {
     if (!node || !active) return
     node.setAttribute('dir', active.direction === 'auto' ? 'auto' : active.direction)
     node.innerHTML = active.content.trim() ? renderMarkdown(active.content, active.direction).html : ''
-  }, [active])
+    const controller = new AbortController()
+    void renderMermaidDiagrams(node, { signal: controller.signal })
+    return () => controller.abort()
+  }, [active, settings.theme])
 
   useEffect(() => {
     const importFromHash = () => {
@@ -750,6 +754,7 @@ export default function App() {
                 ref={previewRef}
                 markdown={active.content}
                 direction={active.direction}
+                theme={settings.theme}
                 copyLabel={t(lang, 'copyCode')}
                 emptyLabel={t(lang, 'emptyPreview')}
                 onOutline={setOutline}
@@ -763,6 +768,7 @@ export default function App() {
               <LivePreview
                 markdown={active.content}
                 direction={active.direction}
+                theme={settings.theme}
                 copyLabel={t(lang, 'copyCode')}
                 emptyLabel={t(lang, 'emptyPreview')}
                 hintLabel={t(lang, 'liveEditHint')}

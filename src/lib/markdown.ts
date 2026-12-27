@@ -228,7 +228,19 @@ function enhanceDom(root: HTMLElement, mode: DirectionMode, outline: OutlineItem
     button.textContent = 'Copy'
     bar.append(label, button)
     el.replaceWith(wrap)
-    wrap.append(bar, el)
+    if (lang.toLowerCase() === 'mermaid') {
+      // Keep the source in the DOM: it is the input for mermaid.render and the
+      // fallback while loading or when the diagram has a syntax error.
+      wrap.classList.add('mermaid-block')
+      label.textContent = 'mermaid'
+      const diagram = document.createElement('div')
+      diagram.className = 'mermaid-diagram'
+      el.classList.add('mermaid-source')
+      diagram.append(el)
+      wrap.append(bar, diagram)
+    } else {
+      wrap.append(bar, el)
+    }
     if (code) code.setAttribute('dir', 'ltr')
   })
 
@@ -378,6 +390,8 @@ export async function highlightPreview(root: HTMLElement): Promise<void> {
 
   for (const block of blocks) {
     const el = block as HTMLElement
+    // Mermaid sources stay plain so the diagram renderer always reads clean text.
+    if (el.classList.contains('language-mermaid') || el.classList.contains('language-Mermaid') || el.closest('.mermaid-block')) continue
     const lang = [...el.classList].find((name) => name.startsWith('language-'))?.slice(9)
     try {
       if (lang && hljs.getLanguage(lang)) {
