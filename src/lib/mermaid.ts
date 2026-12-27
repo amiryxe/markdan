@@ -1,6 +1,8 @@
 // Lazy Mermaid renderer. The `mermaid` package is only imported when a rendered
 // document actually contains a `.mermaid-block`, so other documents load 0 bytes of it.
 
+import { setupMermaidControls } from './mermaidViewer'
+
 type MermaidApi = (typeof import('mermaid'))['default']
 
 const DARK_THEMES = new Set(['midnight', 'nordic', 'rose'])
@@ -128,7 +130,7 @@ function showDiagram(block: HTMLElement, svg: string): void {
   const diagram = block.querySelector<HTMLElement>('.mermaid-diagram')
   if (!diagram) return
   const source = diagram.querySelector<HTMLElement>('.mermaid-source')
-  diagram.querySelectorAll(':scope > svg').forEach((node) => node.remove())
+  diagram.querySelectorAll(':scope > svg, :scope > .mermaid-stage').forEach((node) => node.remove())
   const holder = document.createElement('template')
   holder.innerHTML = svg
   diagram.append(holder.content)
@@ -136,15 +138,17 @@ function showDiagram(block: HTMLElement, svg: string): void {
   block.classList.add('is-rendered')
   block.classList.remove('has-error')
   block.querySelector('.mermaid-error')?.remove()
+  setupMermaidControls(block)
 }
 
 function showSource(block: HTMLElement, error: boolean): void {
   const diagram = block.querySelector<HTMLElement>('.mermaid-diagram')
-  diagram?.querySelectorAll(':scope > svg').forEach((node) => node.remove())
+  diagram?.querySelectorAll(':scope > svg, :scope > .mermaid-stage').forEach((node) => node.remove())
   const source = block.querySelector<HTMLElement>('.mermaid-source')
   if (source) source.hidden = false
-  block.classList.remove('is-rendered')
+  block.classList.remove('is-rendered', 'is-code-view')
   block.classList.toggle('has-error', error)
+  setupMermaidControls(block)
   let note = block.querySelector<HTMLElement>('.mermaid-error')
   if (!error) {
     note?.remove()
@@ -223,3 +227,5 @@ export function renderMermaidDiagrams(container: HTMLElement, options?: { signal
   queue = run
   return run
 }
+
+export { disposeMermaidControls, isMermaidControlInteraction } from './mermaidViewer'

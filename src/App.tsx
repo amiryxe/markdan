@@ -43,7 +43,7 @@ import { polishPersian } from './lib/persianPolish'
 import { isRtlUi, welcomeTitle } from './lib/lang'
 import { buildCompressedShareUrl, clearShareHash, decodeShareHash, isShareHash, titleFromShare } from './lib/share'
 import { renderMarkdown } from './lib/markdown'
-import { renderMermaidDiagrams } from './lib/mermaid'
+import { disposeMermaidControls, renderMermaidDiagrams } from './lib/mermaid'
 import { computeStats, titleFromContent } from './lib/stats'
 import {
   applyChrome,
@@ -201,11 +201,15 @@ export default function App() {
   useEffect(() => {
     const node = printRef.current
     if (!node || !active) return
+    disposeMermaidControls(node)
     node.setAttribute('dir', active.direction === 'auto' ? 'auto' : active.direction)
     node.innerHTML = active.content.trim() ? renderMarkdown(active.content, active.direction).html : ''
     const controller = new AbortController()
     void renderMermaidDiagrams(node, { signal: controller.signal })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      disposeMermaidControls(node)
+    }
   }, [active, settings.theme])
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import { highlightPreview, renderMarkdown, toggleTaskAtLine } from '../lib/markdown'
-import { renderMermaidDiagrams } from '../lib/mermaid'
+import { disposeMermaidControls, renderMermaidDiagrams } from '../lib/mermaid'
 import type { DirectionMode, OutlineItem, ThemeId } from '../lib/types'
 
 export interface PreviewHandle {
@@ -42,6 +42,7 @@ export const Preview = forwardRef<PreviewHandle, Props>(function Preview(
   useEffect(() => {
     const node = body.current
     if (!node) return
+    disposeMermaidControls(node)
     if (!markdown.trim()) {
       node.innerHTML = ''
       onOutline([])
@@ -56,7 +57,10 @@ export const Preview = forwardRef<PreviewHandle, Props>(function Preview(
     void highlightPreview(node)
     const controller = new AbortController()
     void renderMermaidDiagrams(node, { signal: controller.signal })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      disposeMermaidControls(node)
+    }
   }, [markdown, direction, theme, copyLabel, onOutline])
 
   useEffect(() => {

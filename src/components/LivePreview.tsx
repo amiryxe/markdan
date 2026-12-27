@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { appendMarkdownBlock, highlightPreview, renderLiveBlocks, replaceMarkdownBlock, toggleTaskAtLine } from '../lib/markdown'
 import { detectDocumentDirection, resolveBlockDirection } from '../lib/bidi'
-import { renderMermaidDiagrams } from '../lib/mermaid'
+import { disposeMermaidControls, isMermaidControlInteraction, renderMermaidDiagrams } from '../lib/mermaid'
 import type { DirectionMode, OutlineItem, ThemeId } from '../lib/types'
 
 interface Props {
@@ -39,13 +39,17 @@ export function LivePreview({ markdown, direction, theme, copyLabel, emptyLabel,
   useEffect(() => {
     const node = body.current
     if (!node) return
+    disposeMermaidControls(node)
     node.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach((button) => {
       button.textContent = copyLabel
     })
     void highlightPreview(node)
     const controller = new AbortController()
     void renderMermaidDiagrams(node, { signal: controller.signal })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      disposeMermaidControls(node)
+    }
   }, [copyLabel, rendered, editing, theme])
 
   useEffect(() => {
@@ -117,6 +121,8 @@ export function LivePreview({ markdown, direction, theme, copyLabel, emptyLabel,
   const onBlockClick = (event: MouseEvent<HTMLElement>, startLine: number, endLine: number, source: string) => {
     const target = event.target as HTMLElement
     if (target.closest('a, input.task-checkbox, [data-copy-code]')) return
+    // Toolbar clicks and drag-to-pan inside a diagram must not open the inline editor.
+    if (isMermaidControlInteraction(target)) return
     const selection = window.getSelection()
     if (selection && !selection.isCollapsed) return
     if (event.detail > 1) {

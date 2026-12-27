@@ -117,4 +117,21 @@
   .print-root .markdown-body .code-toolbar {
     display: none;
   }
+
+  .mermaid-fullscreen {
+    display: none !important;
+  }
+
+  .print-root .markdown-body .mermaid-stage,
+  .print-root .markdown-body .mermaid-diagram svg {
+    transform: none !important;
+  }
+
+  .print-root .markdown-body .mermaid-block.is-rendered .mermaid-stage {
+    display: block !important;
+  }
+
+  .print-root .markdown-body .mermaid-block.is-rendered.is-code-view .mermaid-source {
+    display: none !important;
+  }
 }
