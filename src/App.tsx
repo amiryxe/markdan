@@ -122,6 +122,7 @@ export default function App() {
   const [aiOpen, setAiOpen] = useState(false)
   const [tableOpen, setTableOpen] = useState(false)
   const [findOpen, setFindOpen] = useState(false)
+  const [findFocusRequest, setFindFocusRequest] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [findQuery, setFindQuery] = useState('')
   const [replaceWith, setReplaceWith] = useState('')
@@ -153,6 +154,7 @@ export default function App() {
   const active = docs.find((doc) => doc.id === resolvedActiveId) ?? docs[0]
   const stats = useMemo(() => computeStats(active?.content ?? ''), [active?.content])
   const matches = useMemo(() => findMatches(active?.content ?? '', findQuery, matchCase), [active?.content, findQuery, matchCase])
+  const currentMatch = matches.length ? Math.min(Math.max(matchIndex, 0), matches.length - 1) : 0
 
   const toastTimer = useRef<number | null>(null)
   const showToast = (message: string, ms = 1800) => {
@@ -377,6 +379,11 @@ export default function App() {
     })
   }
 
+  const openFind = () => {
+    setFindOpen(true)
+    setFindFocusRequest((value) => value + 1)
+  }
+
   const selectMatch = (index: number) => {
     if (matches.length === 0) return
     const next = (index + matches.length) % matches.length
@@ -384,15 +391,24 @@ export default function App() {
     const from = matches[next] ?? 0
     withView((view) => {
       view.dispatch({ selection: { anchor: from, head: from + findQuery.length }, scrollIntoView: true })
-      view.focus()
     })
   }
 
   const replaceCurrent = () => {
     if (!active || matches.length === 0) return
-    const from = matches[matchIndex] ?? matches[0] ?? 0
+    const from = matches[currentMatch] ?? matches[0] ?? 0
     const next = active.content.slice(0, from) + replaceWith + active.content.slice(from + findQuery.length)
     replaceContent(next)
+    const remaining = findMatches(next, findQuery, matchCase)
+    const following = remaining.findIndex((position) => position >= from + replaceWith.length)
+    const nextIndex = following >= 0 ? following : 0
+    setMatchIndex(nextIndex)
+    const position = remaining[nextIndex]
+    if (position !== undefined) {
+      withView((view) => {
+        view.dispatch({ selection: { anchor: position, head: position + findQuery.length }, scrollIntoView: true })
+      })
+    }
   }
 
   const replaceAll = () => {
@@ -439,6 +455,7 @@ export default function App() {
       if (meta && event.key.toLowerCase() === 'f') {
         event.preventDefault()
         setFindOpen(true)
+        setFindFocusRequest((value) => value + 1)
       }
       const editorReady = Boolean(editorRef.current?.view())
       const target = event.target as HTMLElement | null
@@ -830,7 +847,7 @@ export default function App() {
           onZwnj={() => withView(insertZwnj)}
           onUndo={() => withView((view) => undo(view))}
           onRedo={() => withView((view) => redo(view))}
-          onFind={() => setFindOpen(true)}
+          onFind={openFind}
           onDirection={(direction: DirectionMode) => patchActive({ direction })}
           onViewMode={(viewMode) => updateSettings({ viewMode })}
         />
@@ -842,15 +859,26 @@ export default function App() {
           query={findQuery}
           replacement={replaceWith}
           matchCase={matchCase}
-          status={findQuery ? (matches.length ? `${matchIndex + 1}/${matches.length}` : t(lang, 'noMatches')) : ''}
-          onQuery={setFindQuery}
+          current={matches.length ? currentMatch + 1 : 0}
+          total={matches.length}
+          focusRequest={findFocusRequest}
+          onQuery={(value) => {
+            setFindQuery(value)
+            setMatchIndex(0)
+          }}
           onReplacement={setReplaceWith}
-          onMatchCase={setMatchCase}
-          onNext={() => selectMatch(matchIndex + 1)}
-          onPrev={() => selectMatch(matchIndex - 1)}
+          onMatchCase={(value) => {
+            setMatchCase(value)
+            setMatchIndex(0)
+          }}
+          onNext={() => selectMatch(currentMatch + 1)}
+          onPrev={() => selectMatch(currentMatch - 1)}
           onReplace={replaceCurrent}
           onReplaceAll={replaceAll}
-          onClose={() => setFindOpen(false)}
+          onClose={() => {
+            setFindOpen(false)
+            editorRef.current?.focus()
+          }}
         />
       ) : null}
 

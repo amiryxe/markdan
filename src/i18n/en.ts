@@ -1,6 +1,6 @@
 export const en = {
   appName: 'Markdan',
-  tagline: 'Markdown that respects direction',
+  tagline: 'Markdown, without the mess',
   newDoc: 'New document',
   searchDocs: 'Search documents',
   untitled: 'Untitled',
@@ -58,6 +58,7 @@ export const en = {
   replaceAll: 'Replace all',
   matchCase: 'Match case',
   noMatches: 'No matches',
+  clearSearch: 'Clear search',
   words: 'words',
   chars: 'chars',
   reading: 'min read',

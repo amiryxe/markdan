@@ -416,7 +416,7 @@ html:is([lang='fa'], [lang='ar']) .pane-head {
   font-weight: 500;
 }
 
-.sidebar input, .findbar input, .settings input[type='search'], .settings select, .modal input, .modal select {
+.sidebar input, .settings input[type='search'], .settings select, .modal input, .modal select {
   width: 100%;
   border: 1px solid var(--border);
   background: var(--bg-elev);
@@ -650,13 +650,301 @@ html:is([lang='fa'], [lang='ar']) .pane-head {
 
 .findbar {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px;
-  border-block-end: 1px solid var(--border);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-block-end: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
 }
 
-.findbar input { width: min(220px, 40vw); }
+.find-search-group, .find-replace-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.find-search-group { flex: 0 1 auto; }
+.find-replace-group { flex: 0 1 auto; }
+
+.findbar .find-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 220px;
+  height: 32px;
+  min-width: 0;
+  padding-inline: 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: text;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.findbar .find-input-wrap {
+  width: 270px;
+  padding-inline-end: 4px;
+}
+
+.findbar .find-field:hover {
+  border-color: color-mix(in srgb, var(--border) 70%, var(--muted));
+}
+
+.findbar .find-field:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 20%, transparent);
+}
+
+.findbar .find-field input,
+.findbar .find-field input:focus,
+.findbar .find-field input:focus-visible {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.findbar .find-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.find-search-icon {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.findbar .find-field:focus-within .find-search-icon {
+  color: var(--text);
+}
+
+.find-count {
+  flex-shrink: 0;
+  padding: 0 3px;
+  color: var(--muted);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+
+.findbar .find-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  min-width: 32px;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-muted) 70%, var(--bg-elev));
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.findbar .find-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: color-mix(in srgb, var(--border) 70%, var(--muted));
+}
+
+.findbar .find-btn:active:not(:disabled) {
+  background: color-mix(in srgb, var(--bg-hover) 70%, var(--border));
+}
+
+.findbar .find-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.findbar .find-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.findbar .find-case {
+  color: var(--muted);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.findbar .find-btn.find-case.active,
+.findbar .find-btn.find-case.active:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.find-nav {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 3px;
+}
+
+.findbar .find-clear {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.findbar .find-btn.find-clear:focus-visible {
+  outline-offset: -1px;
+}
+
+.find-sep {
+  flex-shrink: 0;
+  width: 1px;
+  height: 20px;
+  margin-inline: 2px;
+  background: var(--border);
+}
+
+.findbar .find-action {
+  padding-inline: 10px;
+}
+
+.findbar .find-action svg {
+  color: var(--muted);
+}
+
+.findbar .find-btn.find-clear:hover:not(:disabled),
+.findbar .find-btn.find-close:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: transparent;
+  color: var(--text);
+}
+
+.findbar .find-close {
+  margin-inline-start: auto;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+@media (max-width: 1000px) {
+  .findbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 32px;
+    gap: 6px 8px;
+  }
+
+  .find-search-group {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .findbar .find-close {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .find-sep { display: none; }
+
+  .find-replace-group {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .findbar .find-input-wrap {
+    flex: 1 1 270px;
+    width: auto;
+    max-width: 420px;
+  }
+
+  .findbar .find-replace-wrap {
+    flex: 1 1 220px;
+    width: auto;
+    max-width: 420px;
+  }
+}
+
+@media (max-width: 480px) {
+  .findbar {
+    grid-template-columns: minmax(0, 1fr) 30px;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .find-search-group, .find-replace-group { gap: 4px; }
+  .find-nav { gap: 2px; }
+
+  .findbar .find-btn {
+    width: 30px;
+    min-width: 30px;
+    padding: 0;
+  }
+
+  .findbar .find-input-wrap {
+    gap: 5px;
+    padding-inline: 7px 3px;
+  }
+
+  .findbar .find-clear {
+    width: 20px;
+    min-width: 20px;
+    height: 22px;
+  }
+
+  .find-replace-group {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+
+  .findbar .find-replace-wrap {
+    flex: 1 1 100px;
+    max-width: none;
+  }
+
+  .findbar .find-action {
+    width: auto;
+    padding-inline: 8px;
+  }
+
+  .findbar .find-action svg { display: none; }
+}
+
+@media (max-width: 360px) {
+  .find-search-icon { display: none; }
+
+  .findbar .find-replace-wrap {
+    flex: 1 0 100%;
+  }
+
+  .findbar .find-action { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .findbar .find-field, .findbar .find-btn { transition: none; }
+}
 
 .overlay {
   position: fixed;

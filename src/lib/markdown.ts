@@ -1,7 +1,8 @@
 import DOMPurify from 'dompurify'
 import MarkdownIt from 'markdown-it'
 import type { Token } from 'markdown-it'
-import { detectDocumentDirection, resolveBlockDirection, resolveTableCellDirection, resolveTableDirection } from './bidi'
+import { detectDocumentDirection, findRtlAlignedBlocks, lineIsFence, resolveBlockDirection, resolveTableCellDirection, resolveTableDirection } from './bidi'
+import type { AlignmentBlock } from './bidi'
 import { slugify } from './stats'
 import type { DirectionMode, OutlineItem } from './types'
 
@@ -168,6 +169,86 @@ function physicalAlign(align: 'start' | 'center' | 'end', tableDir: 'rtl' | 'ltr
   return align === 'end' ? 'right' : 'left'
 }
 
+interface DomAlignmentBlock extends AlignmentBlock {
+  element: HTMLElement | null
+  children: DomAlignmentBlock[]
+}
+
+function alignmentKind(el: HTMLElement): AlignmentBlock['kind'] {
+  if (/^H[1-6]$/.test(el.tagName)) return 'heading'
+  switch (el.tagName) {
+    case 'P': case 'FIGCAPTION': case 'DT': case 'DD': case 'SUMMARY': return 'paragraph'
+    case 'UL': case 'OL': return 'list'
+    case 'LI': return 'item'
+    case 'BLOCKQUOTE': return 'quote'
+    case 'TABLE': return 'table'
+    default: return 'other'
+  }
+}
+
+const ALIGNMENT_BLOCK_TAGS = new Set([
+  'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'BLOCKQUOTE',
+  'PRE', 'TABLE', 'HR', 'DL', 'DT', 'DD', 'DIV', 'SECTION',
+])
+
+function visibleAlignmentText(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? ''
+  if (node instanceof HTMLElement) {
+    if (node.tagName === 'BR') return '\n'
+    if (node.matches('pre, .code-block, .callout-label')) return ''
+  }
+  let text = ''
+  node.childNodes.forEach((child) => { text += visibleAlignmentText(child) })
+  return text
+}
+
+function alignmentChildren(parent: HTMLElement): DomAlignmentBlock[] {
+  const result: DomAlignmentBlock[] = []
+  for (const child of [...parent.children]) {
+    if (!(child instanceof HTMLElement)) continue
+    if (child.matches('pre, .code-block, .footnotes, .callout-label')) continue
+    const kind = alignmentKind(child)
+    if (kind === 'other') continue
+    const container = kind === 'list' || kind === 'item' || kind === 'quote'
+    let text = ''
+    if (container) {
+      child.childNodes.forEach((node) => {
+        if (node instanceof HTMLElement && ALIGNMENT_BLOCK_TAGS.has(node.tagName)) return
+        text += visibleAlignmentText(node)
+      })
+    } else if (kind === 'table') {
+      text = child.textContent ?? ''
+    } else {
+      text = visibleAlignmentText(child)
+    }
+    text = text.trim()
+    if (kind === 'paragraph') {
+      text = text.replace(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i, '').trim()
+    }
+    result.push({
+      element: child,
+      kind,
+      text,
+      level: kind === 'heading' ? Number(child.tagName.slice(1)) : undefined,
+      children: container ? alignmentChildren(child) : [],
+    })
+  }
+  return result
+}
+
+function markRtlAlignment(blocks: DomAlignmentBlock[], aligned: Set<AlignmentBlock>): void {
+  for (const block of blocks) {
+    if (aligned.has(block) && block.element) block.element.setAttribute('data-align', 'rtl')
+    markRtlAlignment(block.children, aligned)
+  }
+}
+
+function applyDocumentAlignment(root: HTMLElement, mode: DirectionMode, docDir: 'rtl' | 'ltr'): void {
+  if (mode !== 'auto' || docDir !== 'rtl') return
+  const blocks = alignmentChildren(root)
+  markRtlAlignment(blocks, findRtlAlignedBlocks(blocks, mode, docDir))
+}
+
 function enhanceDom(root: HTMLElement, mode: DirectionMode, outline: OutlineItem[]): void {
   const docDir = mode === 'auto' ? detectDocumentDirection(root.textContent ?? '') : mode
   root.setAttribute('dir', mode === 'auto' ? 'auto' : mode)
@@ -189,6 +270,8 @@ function enhanceDom(root: HTMLElement, mode: DirectionMode, outline: OutlineItem
     if (mode === 'auto') el.setAttribute('dir', resolveBlockDirection(mode, el.textContent ?? '', docDir))
     else el.setAttribute('dir', mode)
   })
+
+  applyDocumentAlignment(root, mode, docDir)
 
   let headingIndex = 0
   root.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((heading) => {
@@ -314,6 +397,54 @@ export function appendMarkdownBlock(markdown: string, nextSource: string): strin
   if (!addition) return markdown
   if (!markdown.trim()) return addition
   return `${markdown.replace(/\s+$/, '')}\n\n${addition}`
+}
+
+interface LiveAlignmentEntry {
+  tree: DomAlignmentBlock[]
+  text: string
+}
+
+const liveAlignmentCache = new WeakMap<object, LiveAlignmentEntry[]>()
+
+function liveAlignmentEntry(html: string): LiveAlignmentEntry {
+  const holder = document.createElement('div')
+  holder.innerHTML = html
+  return { tree: alignmentChildren(holder), text: holder.textContent ?? '' }
+}
+
+export function isLiveEditorAlignedRtl(
+  blocks: Array<MarkdownBlock & { html: string }>,
+  mode: DirectionMode,
+  draft: string,
+  startLine: number | null,
+): boolean {
+  if (mode !== 'auto' || !draft.trim()) return false
+  if (lineIsFence(draft.split('\n')[0] ?? '')) return false
+  let entries = liveAlignmentCache.get(blocks)
+  if (!entries) {
+    entries = blocks.map((block) => liveAlignmentEntry(block.html))
+    liveAlignmentCache.set(blocks, entries)
+  }
+
+  const index = startLine === null ? blocks.length : blocks.findIndex((block) => block.startLine === startLine)
+  if (index < 0) return false
+  const original = blocks[index]
+  const edited = original && original.source === draft && entries[index]
+    ? entries[index]!
+    : liveAlignmentEntry(DOMPurify.sanitize(md.render(draft)))
+
+  const before = entries.slice(0, index)
+  const after = entries.slice(startLine === null ? blocks.length : index + 1)
+  const sequence = [...before, edited, ...after]
+  const docDir = detectDocumentDirection(sequence.map((entry) => entry.text).join(' '))
+  if (docDir !== 'rtl') return false
+
+  const target = edited.tree[0]
+  if (!target) return false
+  const tree = sequence.flatMap((entry) => entry.tree)
+  const aligned = findRtlAlignedBlocks(tree, mode, docDir)
+  if (aligned.has(target)) return true
+  return target.kind === 'list' && target.children[0] !== undefined && aligned.has(target.children[0])
 }
 
 export function renderLiveBlocks(markdown: string, mode: DirectionMode): { blocks: Array<MarkdownBlock & { html: string }>; footnotes: string; outline: OutlineItem[] } {

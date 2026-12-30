@@ -2,7 +2,7 @@ import type { MessageKey } from './en'
 
 export const fa: Record<MessageKey, string> = {
   appName: 'مارکدان',
-  tagline: 'مارک‌داون با پشتیبانی درست از جهت متن',
+  tagline: 'Markdown، بدون به‌هم‌ریختگی',
   newDoc: 'سند تازه',
   searchDocs: 'جستجوی سندها',
   untitled: 'بدون عنوان',
@@ -60,6 +60,7 @@ export const fa: Record<MessageKey, string> = {
   replaceAll: 'جایگزینی همه',
   matchCase: 'تطبیق حروف',
   noMatches: 'موردی پیدا نشد',
+  clearSearch: 'پاک کردن جستجو',
   words: 'واژه',
   chars: 'نویسه',
   reading: 'دقیقه مطالعه',

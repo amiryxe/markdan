@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
-import { appendMarkdownBlock, highlightPreview, renderLiveBlocks, replaceMarkdownBlock, toggleTaskAtLine } from '../lib/markdown'
+import { appendMarkdownBlock, highlightPreview, isLiveEditorAlignedRtl, renderLiveBlocks, replaceMarkdownBlock, toggleTaskAtLine } from '../lib/markdown'
 import { detectDocumentDirection, resolveBlockDirection } from '../lib/bidi'
 import { disposeMermaidControls, isMermaidControlInteraction, renderMermaidDiagrams } from '../lib/mermaid'
 import type { DirectionMode, OutlineItem, ThemeId } from '../lib/types'
@@ -91,6 +91,7 @@ export function LivePreview({ markdown, direction, theme, copyLabel, emptyLabel,
       <textarea
         ref={area}
         dir={resolveBlockDirection(direction, state.draft, direction === 'auto' ? detectDocumentDirection(markdown) : direction)}
+        data-align={isLiveEditorAlignedRtl(rendered.blocks, direction, state.draft, state.kind === 'block' ? state.startLine : null) ? 'rtl' : undefined}
         value={state.draft}
         onChange={(event) => {
           setEditing({ ...state, draft: event.target.value })

@@ -2,7 +2,7 @@ import type { MessageKey } from './en'
 
 export const ar: Record<MessageKey, string> = {
   appName: 'ماركدان',
-  tagline: 'ماركداون يحترم اتجاه النص',
+  tagline: 'Markdown، بدون تداخل في الاتجاه',
   newDoc: 'مستند جديد',
   searchDocs: 'البحث في المستندات',
   untitled: 'بلا عنوان',
@@ -60,6 +60,7 @@ export const ar: Record<MessageKey, string> = {
   replaceAll: 'استبدال الكل',
   matchCase: 'مطابقة حالة الأحرف',
   noMatches: 'لا توجد نتائج',
+  clearSearch: 'مسح البحث',
   words: 'كلمات',
   chars: 'محارف',
   reading: 'دقيقة قراءة',

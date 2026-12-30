@@ -27,6 +27,11 @@ function inlineRichStyles(root: HTMLElement): void {
     if (!el.getAttribute('dir')) el.setAttribute('dir', 'auto')
   })
 
+  root.querySelectorAll<HTMLElement>('[data-align="rtl"]').forEach((el) => {
+    el.style.textAlign = 'right'
+    el.style.direction = 'ltr'
+  })
+
   root.querySelectorAll('table').forEach((node) => {
     const table = node as HTMLElement
     const dir = table.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr'

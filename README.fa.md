@@ -4,7 +4,7 @@
 
 <h1 align="center">مارکدان</h1>
 
-<p align="center">مارک‌داون با پشتیبانی درست از جهت متن</p>
+<p align="center" dir="rtl">Markdown، بدون به‌هم‌ریختگی</p>
 
 <p align="center"><a href="./README.md">English</a> | <a href="./README.fa.md">فارسی</a></p>
 

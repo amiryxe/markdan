@@ -4,7 +4,7 @@
 
 <h1 align="center">Markdan</h1>
 
-<p align="center">Markdown that respects direction</p>
+<p align="center">Markdown, without the mess</p>
 
 <p align="center"><a href="./README.md">English</a> | <a href="./README.fa.md">فارسی</a></p>
 
