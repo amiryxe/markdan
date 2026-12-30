@@ -1,6 +1,7 @@
 // Lazy Mermaid renderer. The `mermaid` package is only imported when a rendered
 // document actually contains a `.mermaid-block`, so other documents load 0 bytes of it.
 
+import { countStrong } from './bidi'
 import { setupMermaidControls } from './mermaidViewer'
 
 type MermaidApi = (typeof import('mermaid'))['default']
@@ -105,6 +106,100 @@ function cleanupTempNodes(id: string): void {
   }
 }
 
+type LabelDirection = 'rtl' | 'ltr'
+type StyledElement = HTMLElement | SVGElement
+
+function labelDirection(element: Element, fallback: LabelDirection | null = null): LabelDirection | null {
+  const { rtl, ltr } = countStrong(element.textContent ?? '')
+  if (rtl > 0) return 'rtl'
+  if (ltr > 0) return 'ltr'
+  return fallback
+}
+
+function setLabelDirection(element: StyledElement, direction: LabelDirection): void {
+  if (element.namespaceURI === 'http://www.w3.org/2000/svg') {
+    element.setAttribute('direction', direction)
+  } else {
+    element.setAttribute('dir', direction)
+  }
+  element.style.direction = direction
+  element.style.unicodeBidi = 'isolate'
+}
+
+function inheritedAnchor(element: Element, root: Element): string {
+  for (let current: Element | null = element; current; current = current.parentElement) {
+    const anchor = (current as StyledElement).style?.getPropertyValue('text-anchor')
+      || current.getAttribute('text-anchor')
+    if (anchor) return anchor
+    if (current === root) break
+  }
+  return 'start'
+}
+
+// Fix label direction in the SVG itself so every view and the downloaded file
+// share the same text layout, without moving labels from Mermaid's positions.
+function applySvgBidi(source: string): string {
+  const holder = document.createElement('template')
+  holder.innerHTML = source
+  const root = holder.content.querySelector('svg')
+  if (!root) return source
+
+  for (const text of root.querySelectorAll<SVGTextElement>('text')) {
+    const direction = labelDirection(text)
+    if (!direction) continue
+    const parts: Element[] = [text, ...text.querySelectorAll('tspan')]
+    // Read all original anchors before changing any parent.
+    const originals = new Map<Element, string>(parts.map((part) => [part, inheritedAnchor(part, root)]))
+    const directions = new Map<Element, LabelDirection>()
+    const anchors = new Map<Element, string>()
+
+    for (const part of parts) {
+      const element = part as SVGElement
+      let parent = element.parentElement
+      while (parent && !directions.has(parent)) parent = parent.parentElement
+      const parentDirection = parent ? directions.get(parent) ?? direction : direction
+      // Separately positioned tspans are lines; inline formatting spans must
+      // keep the direction of their line so the whole line is ordered together.
+      const separateLine = element === text
+        || element.hasAttribute('x')
+        || element.hasAttribute('y')
+        || element.hasAttribute('dy')
+      const next = separateLine
+        ? labelDirection(element, parentDirection) ?? direction
+        : parentDirection
+
+      // Mermaid lays diagrams out in LTR coordinates: start extends right and
+      // end extends left. Preserve that physical side when changing direction.
+      const original = originals.get(element) ?? 'start'
+      const anchor = next === 'rtl'
+        ? original === 'start' ? 'end' : original === 'end' ? 'start' : original
+        : original
+
+      setLabelDirection(element, next)
+      if (anchor !== original || (parent && anchors.get(parent) !== anchor && separateLine)) {
+        element.setAttribute('text-anchor', anchor)
+        element.style.textAnchor = anchor
+      }
+      directions.set(element, next)
+      anchors.set(element, anchor)
+    }
+  }
+
+  for (const foreign of root.querySelectorAll<SVGElement>('foreignObject')) {
+    for (const element of [foreign, ...foreign.querySelectorAll<HTMLElement>('div, p, span')]) {
+      const direction = labelDirection(element)
+      if (!direction) continue
+      setLabelDirection(element, direction)
+      if (direction === 'rtl') {
+        const align = element.style.textAlign
+        if (align === 'start') element.style.textAlign = 'left'
+        else if (align === 'end') element.style.textAlign = 'right'
+      }
+    }
+  }
+  return holder.innerHTML
+}
+
 function readSource(block: HTMLElement): string {
   const stored = block.dataset.mermaidSource
   if (stored !== undefined) return stored
@@ -206,9 +301,10 @@ async function renderAll(container: HTMLElement, signal?: AbortSignal): Promise<
     renderCounter += 1
     const id = `markdan-mermaid-${renderCounter}`
     try {
-      const { svg } = await mermaid.render(id, item.source)
+      const rendered = await mermaid.render(id, item.source)
       cleanupTempNodes(id)
-      if (!svg.includes('<svg')) throw new Error('no svg')
+      if (!rendered.svg.includes('<svg')) throw new Error('no svg')
+      const svg = applySvgBidi(rendered.svg)
       cacheSet(cacheKey(item.source, info), svg)
       if (signal?.aborted) return
       if (item.block.isConnected) showDiagram(item.block, svg)
