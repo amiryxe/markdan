@@ -166,6 +166,8 @@ export const en = {
   configCopied: 'MCP config copied',
   installApp: 'Install app',
   appInstalled: 'Markdan installed',
+  createdBy: 'Created by',
+  creatorName: 'Amir Salehi',
 } as const
 
 export type MessageKey = keyof typeof en

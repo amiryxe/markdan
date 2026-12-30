@@ -214,6 +214,15 @@ export function SettingsPanel({ lang, settings, onChange, onClose, onWelcome, on
               }}
             />
           </section>
+
+          <p className="settings-about">
+            <span>
+              {t(lang, 'createdBy')}{' '}
+              <a href="https://amirsalehi.ir" target="_blank" rel="noopener noreferrer">{t(lang, 'creatorName')}</a>
+            </span>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/amiryxe/markdan" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </p>
         </div>
 
         <footer className="settings-footer">

@@ -3,12 +3,6 @@ import { localeFor } from '../lib/lang'
 import { t } from '../i18n'
 import { IconGithub } from './icons'
 
-const CREATOR: Record<UiLang, string> = {
-  fa: 'امیر صالحی',
-  ar: 'أمير صالحي',
-  en: 'Amir Salehi',
-}
-
 interface Props {
   lang: UiLang
   stats: DocStats
@@ -36,7 +30,6 @@ export function StatusBar({ lang, stats, line, col, direction, saveState }: Prop
         <span>{saveLabel}</span>
       </div>
       <div className="status-group status-credit">
-        <a href="https://amirsalehi.ir" target="_blank" rel="noopener noreferrer">{CREATOR[lang]}</a>
         <a href="https://github.com/amiryxe/markdan" target="_blank" rel="noopener noreferrer">
           <IconGithub />
           GitHub

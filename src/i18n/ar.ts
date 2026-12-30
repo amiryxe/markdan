@@ -168,4 +168,6 @@ export const ar: Record<MessageKey, string> = {
   configCopied: 'تم نسخ إعداد MCP',
   installApp: 'تثبيت التطبيق',
   appInstalled: 'تم تثبيت ماركدان',
+  createdBy: 'من تطوير',
+  creatorName: 'أمير صالحي',
 }

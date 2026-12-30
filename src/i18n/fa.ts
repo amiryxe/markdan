@@ -168,4 +168,6 @@ export const fa: Record<MessageKey, string> = {
   configCopied: 'پیکربندی MCP رونوشت شد',
   installApp: 'نصب برنامه',
   appInstalled: 'مارکدان نصب شد',
+  createdBy: 'ساخته‌شده توسط',
+  creatorName: 'امیر صالحی',
 }
