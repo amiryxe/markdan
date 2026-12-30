@@ -1,7 +1,7 @@
 import type { DocumentRecord, UiLang } from '../lib/types'
 import { localeFor } from '../lib/lang'
 import { t } from '../i18n'
-import { IconTrash } from './icons'
+import { IconDuplicate, IconPencil, IconPlus, IconTrash } from './icons'
 
 interface Props {
   lang: UiLang
@@ -24,7 +24,8 @@ export function Sidebar({ lang, docs, activeId, query, collapsed = false, onQuer
     <aside id="markdan-sidebar" className={`sidebar${collapsed ? ' collapsed' : ''}`} aria-hidden={collapsed} inert={collapsed || undefined}>
       <div className="pane-head">
         <span>{t(lang, 'documents')}</span>
-        <button type="button" className="text-btn" onClick={onCreate}>
+        <button type="button" className="text-btn inline-icon-btn" onClick={onCreate}>
+          <IconPlus />
           {t(lang, 'newDoc')}
         </button>
       </div>
@@ -44,11 +45,11 @@ export function Sidebar({ lang, docs, activeId, query, collapsed = false, onQuer
               </div>
             </div>
             <div className="doc-actions">
-              <button type="button" className="icon-btn" title={t(lang, 'rename')} onClick={() => onRename(doc.id)}>
-                ✎
+              <button type="button" className="icon-btn" title={t(lang, 'rename')} aria-label={t(lang, 'rename')} onClick={() => onRename(doc.id)}>
+                <IconPencil />
               </button>
-              <button type="button" className="icon-btn" title={t(lang, 'duplicate')} onClick={() => onDuplicate(doc.id)}>
-                ⧉
+              <button type="button" className="icon-btn" title={t(lang, 'duplicate')} aria-label={t(lang, 'duplicate')} onClick={() => onDuplicate(doc.id)}>
+                <IconDuplicate />
               </button>
               <button type="button" className="icon-btn danger-btn" title={t(lang, 'delete')} aria-label={t(lang, 'delete')} onClick={() => onDelete(doc.id)}>
                 <IconTrash />

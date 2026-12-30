@@ -54,18 +54,19 @@ function label(key: string): string {
   return LABELS[uiLang()][key] ?? LABELS.en[key] ?? key
 }
 
+// Lucide icon geometry for the non-React Mermaid toolbar.
 const ICONS: Record<string, string> = {
-  minus: '<path d="M4 8h8"/>',
-  plus: '<path d="M8 4v8M4 8h8"/>',
-  code: '<path d="M6 4.5 2.5 8 6 11.5M10 4.5 13.5 8 10 11.5"/>',
-  diagram: '<rect x="2.5" y="2.5" width="4.5" height="3.5" rx="0.8"/><rect x="9" y="10" width="4.5" height="3.5" rx="0.8"/><path d="M4.75 6v3.25A1.5 1.5 0 0 0 6.25 10.75H9"/>',
-  download: '<path d="M8 2.5v7.5M5 7.5 8 10.5l3-3M3 13h10"/>',
-  expand: '<path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9.25 6.75M2.5 13.5l4.25-4.25"/>',
-  close: '<path d="m4 4 8 8M12 4l-8 8"/>',
+  minus: '<path d="M5 12h14"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+  diagram: '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+  download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  expand: '<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>',
+  close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
 }
 
 function icon(name: string): string {
-  return '<svg class="mermaid-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] ?? '') + '</svg>'
+  return '<svg class="mermaid-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] ?? '') + '</svg>'
 }
 
 function applyLabel(element: HTMLElement): void {

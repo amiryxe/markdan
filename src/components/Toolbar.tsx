@@ -1,13 +1,19 @@
 import type { DirectionMode, UiLang, ViewMode } from '../lib/types'
 import { t } from '../i18n'
 import {
+  IconBold,
+  IconCodeBlock,
   IconFind,
+  IconHeading,
   IconImage,
+  IconInlineCode,
+  IconItalic,
   IconLink,
   IconList,
   IconNumbered,
   IconQuote,
   IconRedo,
+  IconStrike,
   IconTable,
   IconTask,
   IconUndo,
@@ -45,15 +51,15 @@ export function Toolbar(props: Props) {
       <button type="button" className="tool-btn" title={t(lang, 'undo')} onClick={props.onUndo}><IconUndo /></button>
       <button type="button" className="tool-btn" title={t(lang, 'redo')} onClick={props.onRedo}><IconRedo /></button>
       <span className="tool-sep" />
-      <button type="button" className="tool-btn mark" title={t(lang, 'bold')} onClick={props.onBold}>B</button>
-      <button type="button" className="tool-btn mark italic" title={t(lang, 'italic')} onClick={props.onItalic}>I</button>
-      <button type="button" className="tool-btn mark strike" title={t(lang, 'strike')} onClick={props.onStrike}>S</button>
-      <button type="button" className="tool-btn mark" title={t(lang, 'heading')} onClick={props.onHeading}>H</button>
+      <button type="button" className="tool-btn" title={t(lang, 'bold')} aria-label={t(lang, 'bold')} onClick={props.onBold}><IconBold /></button>
+      <button type="button" className="tool-btn" title={t(lang, 'italic')} aria-label={t(lang, 'italic')} onClick={props.onItalic}><IconItalic /></button>
+      <button type="button" className="tool-btn" title={t(lang, 'strike')} aria-label={t(lang, 'strike')} onClick={props.onStrike}><IconStrike /></button>
+      <button type="button" className="tool-btn" title={t(lang, 'heading')} aria-label={t(lang, 'heading')} onClick={props.onHeading}><IconHeading /></button>
       <span className="tool-sep" />
       <button type="button" className="tool-btn" title={t(lang, 'link')} onClick={props.onLink}><IconLink /></button>
       <button type="button" className="tool-btn" title={t(lang, 'image')} onClick={props.onImage}><IconImage /></button>
-      <button type="button" className="tool-btn code" title={t(lang, 'inlineCode')} onClick={props.onInlineCode}>{'</>'}</button>
-      <button type="button" className="tool-btn code" title={t(lang, 'codeBlock')} onClick={props.onCodeBlock}>{'{ }'}</button>
+      <button type="button" className="tool-btn" title={t(lang, 'inlineCode')} aria-label={t(lang, 'inlineCode')} onClick={props.onInlineCode}><IconInlineCode /></button>
+      <button type="button" className="tool-btn" title={t(lang, 'codeBlock')} aria-label={t(lang, 'codeBlock')} onClick={props.onCodeBlock}><IconCodeBlock /></button>
       <button type="button" className="tool-btn" title={t(lang, 'quote')} onClick={props.onQuote}><IconQuote /></button>
       <span className="tool-sep" />
       <button type="button" className="tool-btn" title={t(lang, 'ul')} onClick={props.onUl}><IconList /></button>

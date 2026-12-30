@@ -1,11 +1,26 @@
 import { redo, undo } from '@codemirror/commands'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Bot,
+  ClipboardType,
+  Code2,
+  Copy,
+  Download,
+  FileCode,
+  FileDown,
+  FolderOpen,
+  BookOpen,
+  Printer,
+  Save,
+  Share2,
+  Sparkles,
+} from 'lucide-react'
 import welcomeAr from './content/welcome.ar.md?raw'
 import welcomeEn from './content/welcome.en.md?raw'
 import welcomeFa from './content/welcome.fa.md?raw'
 import { AiMcpModal } from './components/AiMcpModal'
 import { FindBar } from './components/FindBar'
-import { IconMore, IconOutline, IconPencil, IconSettings, IconSidebar } from './components/icons'
+import { IconChevron, IconFileMenu, IconOutline, IconPencil, IconSettings, IconSidebar } from './components/icons'
 import { LanguageMenu } from './components/LanguageMenu'
 import { Logo } from './components/Logo'
 import { Outline } from './components/Outline'
@@ -119,6 +134,8 @@ export default function App() {
   const titleSnapshot = useRef('')
   const [dragging, setDragging] = useState(false)
   const [dropActive, setDropActive] = useState(false)
+  const fileMenuRef = useRef<HTMLDivElement>(null)
+  const fileMenuTriggerRef = useRef<HTMLButtonElement>(null)
   const editorRef = useRef<CodeEditorHandle>(null)
   const previewRef = useRef<PreviewHandle>(null)
   const printRef = useRef<HTMLDivElement>(null)
@@ -387,6 +404,32 @@ export default function App() {
   }
 
   useEffect(() => {
+    if (!menuOpen) return
+    const onPointer = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || !fileMenuRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        setMenuOpen(false)
+        fileMenuTriggerRef.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', onPointer)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [menuOpen])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    fileMenuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus({ preventScroll: true })
+  }, [menuOpen])
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const meta = event.ctrlKey || event.metaKey
       if (meta && event.key.toLowerCase() === 's') {
@@ -635,7 +678,126 @@ export default function App() {
             <button type="button" className="text-btn zen-toggle" onClick={() => updateSettings({ zenMode: true })}>{t(lang, 'zen')}</button>
             <button type="button" className="text-btn share-toggle" onClick={() => void shareCurrent()}>{t(lang, 'shareLink')}</button>
             <button type="button" className="text-btn ai-toggle" onClick={() => setAiOpen(true)}>{t(lang, 'aiMcp')}</button>
-            <button type="button" className="icon-btn" title={t(lang, 'more')} onClick={() => setMenuOpen((open) => !open)}><IconMore /></button>
+            <div
+              className="file-menu-wrap"
+              ref={fileMenuRef}
+              onBlur={(event) => {
+                if (menuOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setMenuOpen(false)
+              }}
+            >
+              <button
+                ref={fileMenuTriggerRef}
+                type="button"
+                className="file-menu-trigger"
+                id="file-menu-trigger"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-controls={menuOpen ? 'file-menu' : undefined}
+                title={t(lang, 'fileMenu')}
+                onClick={() => setMenuOpen((open) => !open)}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault()
+                    if (!menuOpen) setMenuOpen(true)
+                  }
+                }}
+              >
+                <IconFileMenu />
+                <span>{t(lang, 'fileMenu')}</span>
+                <IconChevron className="file-menu-chevron" />
+              </button>
+              {menuOpen ? (
+                <div
+                  className="menu"
+                  id="file-menu"
+                  role="menu"
+                  aria-labelledby="file-menu-trigger"
+                  onKeyDown={(event) => {
+                    const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')]
+                    const index = items.indexOf(document.activeElement as HTMLButtonElement)
+                    let next = -1
+                    if (event.key === 'ArrowDown') next = (index + 1) % items.length
+                    else if (event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length
+                    else if (event.key === 'Home') next = 0
+                    else if (event.key === 'End') next = items.length - 1
+                    else if (event.key === 'Tab') {
+                      fileMenuTriggerRef.current?.focus()
+                      setMenuOpen(false)
+                      return
+                    } else return
+                    event.preventDefault()
+                    items[next]?.focus()
+                  }}
+                >
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); void openLocalFile() }}>
+                    <FolderOpen className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'import')}</span>
+                  </button>
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); void saveCurrent() }}>
+                    <Save className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'save')}</span>
+                    <kbd className="menu-kbd" dir="ltr">{/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent) ? '⌘S' : 'Ctrl+S'}</kbd>
+                  </button>
+                  <div className="menu-sep" role="separator" />
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); downloadText(safeFilename(active.title, 'md'), active.content, 'text/markdown') }}>
+                    <FileDown className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'exportMd')}</span>
+                  </button>
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); exportHtml() }}>
+                    <FileCode className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'exportHtml')}</span>
+                  </button>
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); window.print() }}>
+                    <Printer className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'print')}</span>
+                    <kbd className="menu-kbd" dir="ltr">{/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent) ? '⌘P' : 'Ctrl+P'}</kbd>
+                  </button>
+                  <div className="menu-sep" role="separator" />
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); void copyText(active.content); showToast(t(lang, 'copied')) }}>
+                    <Copy className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'copyMd')}</span>
+                  </button>
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); void copyRichText(active.content, active.direction).then(() => showToast(t(lang, 'copied'))) }}>
+                    <ClipboardType className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'copyRich')}</span>
+                  </button>
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); void copyText(document.querySelector('.preview-scroll .markdown-body')?.innerHTML ?? printRef.current?.innerHTML ?? ''); showToast(t(lang, 'copied')) }}>
+                    <Code2 className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'copyHtml')}</span>
+                  </button>
+                  <div className="menu-sep" role="separator" />
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); polishActive() }}>
+                    <Sparkles className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'polishPersian')}</span>
+                  </button>
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); void shareCurrent() }}>
+                    <Share2 className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'shareLink')}</span>
+                  </button>
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); setAiOpen(true) }}>
+                    <Bot className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'aiMcp')}</span>
+                  </button>
+                  {installEvent ? (
+                    <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => {
+                          const promptEvent = installEvent
+                          setMenuOpen(false)
+                          fileMenuTriggerRef.current?.focus()
+                          void promptEvent.prompt().then(() => promptEvent.userChoice).then((choice) => {
+                            if (choice.outcome === 'accepted') setInstallEvent(null)
+                          })
+                        }}>
+                      <Download className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                      <span className="menu-label">{t(lang, 'installApp')}</span>
+                    </button>
+                  ) : null}
+                  <button type="button" role="menuitem" tabIndex={-1} className="menu-item" onClick={() => { setMenuOpen(false); fileMenuTriggerRef.current?.focus(); openWelcome() }}>
+                    <BookOpen className="menu-icon" size={16} strokeWidth={1.65} aria-hidden="true" />
+                    <span className="menu-label">{t(lang, 'welcomeGuide')}</span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
             <button type="button" className="icon-btn settings-toggle" title={t(lang, 'settings')} aria-label={t(lang, 'settings')} onClick={() => setSettingsOpen(true)}><IconSettings /></button>
           </div>
         </header>
@@ -788,37 +950,6 @@ export default function App() {
       </div>
 
       <StatusBar lang={lang} stats={stats} line={cursor.line} col={cursor.col} direction={active.direction} saveState={saveState} />
-
-      {menuOpen ? (
-        <div className="menu">
-          <button type="button" onClick={() => { void saveCurrent(); setMenuOpen(false) }}>{t(lang, 'save')}</button>
-          <button type="button" onClick={() => { void openLocalFile(); setMenuOpen(false) }}>{t(lang, 'import')}</button>
-          <button type="button" onClick={() => { downloadText(safeFilename(active.title, 'md'), active.content, 'text/markdown'); setMenuOpen(false) }}>{t(lang, 'exportMd')}</button>
-          <button type="button" onClick={() => { exportHtml(); setMenuOpen(false) }}>{t(lang, 'exportHtml')}</button>
-          <button type="button" onClick={() => { setMenuOpen(false); window.print() }}>{t(lang, 'print')}</button>
-          <button type="button" onClick={() => { void copyText(active.content); showToast(t(lang, 'copied')); setMenuOpen(false) }}>{t(lang, 'copyMd')}</button>
-          <button type="button" onClick={() => { void copyRichText(active.content, active.direction).then(() => showToast(t(lang, 'copied'))); setMenuOpen(false) }}>{t(lang, 'copyRich')}</button>
-          <button type="button" onClick={() => { void copyText(document.querySelector('.preview-scroll .markdown-body')?.innerHTML ?? printRef.current?.innerHTML ?? ''); showToast(t(lang, 'copied')); setMenuOpen(false) }}>{t(lang, 'copyHtml')}</button>
-          <button type="button" onClick={() => { polishActive(); setMenuOpen(false) }}>{t(lang, 'polishPersian')}</button>
-          <button type="button" onClick={() => { void shareCurrent(); setMenuOpen(false) }}>{t(lang, 'shareLink')}</button>
-          <button type="button" onClick={() => { setAiOpen(true); setMenuOpen(false) }}>{t(lang, 'aiMcp')}</button>
-          {installEvent ? (
-            <button
-              type="button"
-              onClick={() => {
-                const promptEvent = installEvent
-                setMenuOpen(false)
-                void promptEvent.prompt().then(() => promptEvent.userChoice).then((choice) => {
-                  if (choice.outcome === 'accepted') setInstallEvent(null)
-                })
-              }}
-            >
-              {t(lang, 'installApp')}
-            </button>
-          ) : null}
-          <button type="button" onClick={() => { openWelcome(); setMenuOpen(false) }}>{t(lang, 'welcomeGuide')}</button>
-        </div>
-      ) : null}
 
       {aiOpen ? <AiMcpModal lang={lang} onClose={() => setAiOpen(false)} onCopied={(message) => showToast(message)} /> : null}
 

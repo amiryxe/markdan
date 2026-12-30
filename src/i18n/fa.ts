@@ -140,6 +140,7 @@ export const fa: Record<MessageKey, string> = {
   image: 'تصویر',
   imagePrompt: 'نشانی تصویر',
   more: 'بیشتر',
+  fileMenu: 'پرونده',
   sidebar: 'سندها',
   toggleSidebar: 'نمایش سندها',
   toggleOutline: 'نمایش فهرست',

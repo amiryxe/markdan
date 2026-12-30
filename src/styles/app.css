@@ -957,30 +957,154 @@ html:is([lang='fa'], [lang='ar']) .pane-head {
   background: var(--accent-soft);
 }
 
+.file-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.file-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-muted) 70%, var(--bg-elev));
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.file-menu-trigger:hover {
+  background: var(--bg-hover);
+  border-color: color-mix(in srgb, var(--border) 70%, var(--muted));
+}
+
+.file-menu-trigger[aria-expanded='true'] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--text);
+}
+
+.file-menu-trigger .file-menu-chevron {
+  color: var(--muted);
+  transition: transform 160ms ease;
+}
+
+.file-menu-trigger[aria-expanded='true'] .file-menu-chevron {
+  transform: rotate(180deg);
+}
+
 .menu {
   position: absolute;
-  inset-inline-end: 12px;
-  top: calc(var(--header-h) - 6px);
-  z-index: 15;
-  min-width: 240px;
-  max-height: calc(100vh - var(--header-h) - 16px);
-  overflow: auto;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 19;
+  width: max-content;
+  min-width: min(276px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 80px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: var(--shadow);
+  background: var(--bg-elev);
+  color: var(--text);
+  box-shadow: var(--shadow), 0 2px 6px rgba(0, 0, 0, 0.08);
   padding: 6px;
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.menu button {
+.menu .menu-item {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
   border: 0;
   background: transparent;
+  color: var(--text);
   text-align: start;
+  font-size: 13px;
+  line-height: 1.4;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 7px;
+  white-space: nowrap;
 }
 
-.menu button:hover { background: var(--bg-hover); }
+.menu .menu-item:hover,
+.menu .menu-item:focus-visible {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.menu .menu-item:focus { outline: none; }
+.menu .menu-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.menu-icon {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.menu .menu-item:hover .menu-icon,
+.menu .menu-item:focus-visible .menu-icon {
+  color: var(--accent);
+}
+
+.menu-label { flex: 1; text-align: start; }
+
+.menu-sep {
+  flex: 0 0 auto;
+  height: 1px;
+  margin: 4px 6px;
+  background: color-mix(in srgb, var(--border) 85%, transparent);
+}
+
+.menu-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-muted);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  unicode-bidi: isolate;
+}
+
+.lucide {
+  display: block;
+  flex-shrink: 0;
+}
+
+.inline-icon-btn { gap: 5px; }
+
+@media (max-width: 400px) {
+  .file-menu-trigger { gap: 4px; padding-inline: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .file-menu-trigger, .file-menu-trigger .file-menu-chevron { transition: none; }
+}
 
 .toast {
   position: fixed;
@@ -1068,4 +1192,14 @@ html:is([lang='fa'], [lang='ar']) .pane-head {
   .zen-toggle, .share-toggle, .ai-toggle { display: none; }
   .toolbar { flex-wrap: wrap; overflow: visible; row-gap: 4px; padding-block: 4px; }
   .status-credit { display: none; }
+}
+
+@media (max-width: 360px) {
+  .header { gap: 3px; padding-inline: 6px; }
+  .header .brand > div { display: none; }
+  .header .doc-title-wrap { min-width: 32px; padding-inline: 4px; }
+  .header .doc-title-edit { display: none; }
+  .header-actions { gap: 2px; }
+  .lang-trigger { gap: 3px; padding-inline: 4px; }
+  .lang-trigger > svg:first-child { display: none; }
 }

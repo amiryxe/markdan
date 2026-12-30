@@ -138,6 +138,7 @@ export const en = {
   image: 'Image',
   imagePrompt: 'Image URL',
   more: 'More',
+  fileMenu: 'File',
   sidebar: 'Documents',
   toggleSidebar: 'Toggle documents',
   toggleOutline: 'Toggle outline',

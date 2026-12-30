@@ -140,6 +140,7 @@ export const ar: Record<MessageKey, string> = {
   image: 'صورة',
   imagePrompt: 'عنوان الصورة',
   more: 'المزيد',
+  fileMenu: 'ملف',
   sidebar: 'المستندات',
   toggleSidebar: 'إظهار المستندات',
   toggleOutline: 'إظهار المخطط',
