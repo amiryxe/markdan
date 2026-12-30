@@ -122,7 +122,7 @@ html[lang='en'] .brand strong {
   background: var(--bg-elev);
   border-style: solid;
   border-color: var(--focus);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 28%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 20%, transparent);
 }
 
 .doc-title {
@@ -137,8 +137,11 @@ html[lang='en'] .brand strong {
   cursor: text;
 }
 
-.doc-title:focus {
+.doc-title-wrap .doc-title:focus,
+.doc-title-wrap .doc-title:focus-visible {
   outline: none;
+  border: none;
+  box-shadow: none;
   background: transparent;
 }
 
@@ -192,7 +195,7 @@ html[lang='en'] .brand strong {
   color: var(--text);
 }
 
-button:focus-visible, .doc-title:focus-visible, input:focus-visible, select:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
