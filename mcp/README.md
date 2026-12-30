@@ -2,7 +2,7 @@
 
 A tiny stdio [Model Context Protocol](https://modelcontextprotocol.io/) server that turns Markdown into a Markdan share link. It uses only Node.js built-ins: `node:zlib` and stdio JSON-RPC. There is no install step and no document storage.
 
-Live app: [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/)
+Live app: [https://markdan.ir/](https://markdan.ir/)
 
 ## Run
 
@@ -47,7 +47,7 @@ Inputs:
 - `markdown` (required)
 - `title` (optional)
 - `dir`: `auto` | `rtl` | `ltr` (optional)
-- `baseUrl` (optional, default `https://amiryxe.github.io/markdan/`)
+- `baseUrl` (optional, default `https://markdan.ir/`)
 
 The tool compresses `markdown` with `zlib.deflateRawSync`, encodes it as URL-safe Base64, and returns a `#z=` link plus optional `&t=` and `&dir=`. The result also reports original bytes, compressed bytes, URL length, and Safari/Chrome length checks.
 

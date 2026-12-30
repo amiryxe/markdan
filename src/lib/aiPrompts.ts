@@ -1,6 +1,6 @@
 import type { UiLang } from './types'
 
-const LIVE = 'https://amiryxe.github.io/markdan/'
+const LIVE = 'https://markdan.ir/'
 
 export function smartPrompt(lang: UiLang): string {
   if (lang === 'fa') {

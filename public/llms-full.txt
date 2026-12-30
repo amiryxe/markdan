@@ -1,8 +1,8 @@
 # Markdan — full technical reference
 
-Live: https://amiryxe.github.io/markdan/
+Live: https://markdan.ir/
 Source: https://github.com/amiryxe/markdan
-Short index: https://amiryxe.github.io/markdan/llms.txt
+Short index: https://markdan.ir/llms.txt
 
 ## Problem
 
@@ -101,7 +101,7 @@ The in-app **Share link** action builds a compressed `#z=` URL from `location.or
 
 ## Smart Prompt and MCP
 
-The **AI & MCP** modal has a copyable Smart Prompt in Persian, Arabic, and English. After pasting it, phrases such as “open in Markdan”, «ببر به مارکدان», or «افتحه في ماركدان» should produce a clickable `https://amiryxe.github.io/markdan/#text=...` link.
+The **AI & MCP** modal has a copyable Smart Prompt in Persian, Arabic, and English. After pasting it, phrases such as “open in Markdan”, «ببر به مارکدان», or «افتحه في ماركدان» should produce a clickable `https://markdan.ir/#text=...` link.
 
 The repository also ships a zero-dependency stdio MCP server in `mcp/`:
 
@@ -109,7 +109,7 @@ The repository also ships a zero-dependency stdio MCP server in `mcp/`:
 node mcp/bin/markdan-mcp.mjs
 ```
 
-- Tool `create_markdan_link`: `{ markdown, title?, dir?, baseUrl? }` → compressed `#z=` URL plus byte counts and Safari/Chrome length checks. Default `baseUrl` is `https://amiryxe.github.io/markdan/`.
+- Tool `create_markdan_link`: `{ markdown, title?, dir?, baseUrl? }` → compressed `#z=` URL plus byte counts and Safari/Chrome length checks. Default `baseUrl` is `https://markdan.ir/`.
 - Prompt `open_in_markdan`: tells the assistant to call `create_markdan_link` and return the clickable link.
 
 See `mcp/README.md` for Cursor and Claude Desktop config.
@@ -132,4 +132,4 @@ npm run preview
 
 GitHub Pages workflow: `.github/workflows/deploy.yml`.
 Push to `main` or run the workflow manually. Pages source should be GitHub Actions.
-The published site is https://amiryxe.github.io/markdan/.
+The published site is https://markdan.ir/.

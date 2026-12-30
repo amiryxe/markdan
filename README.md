@@ -8,9 +8,9 @@
 
 <p align="center"><a href="./README.md">English</a> | <a href="./README.fa.md">فارسی</a></p>
 
-**Live app:** [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/)  
+**Live app:** [https://markdan.ir/](https://markdan.ir/)  
 **Source:** [https://github.com/amiryxe/markdan](https://github.com/amiryxe/markdan)  
-**AI / agent index:** [llms.txt](https://amiryxe.github.io/markdan/llms.txt) · [llms-full.txt](https://amiryxe.github.io/markdan/llms-full.txt)
+**AI / agent index:** [llms.txt](https://markdan.ir/llms.txt) · [llms-full.txt](https://markdan.ir/llms-full.txt)
 
 A free, lightweight, offline-first Markdown editor for Persian, Arabic, English, and mixed bidirectional text.
 
@@ -152,7 +152,7 @@ npm run preview
 
 ## Deploy to GitHub Pages
 
-The published site is [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/).
+The published site is [https://markdan.ir/](https://markdan.ir/).
 
 `vite.config.ts` uses `base: './'` (or `VITE_BASE_PATH`) so assets resolve on a project site such as `https://<user>.github.io/<repo>/`.
 

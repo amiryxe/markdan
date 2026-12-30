@@ -2,16 +2,16 @@
 
 > Free, offline-first Markdown editor for Persian, Arabic, English, and mixed bidirectional text. RTL tables with mixed cells stay readable. Interface languages: فارسی, العربية, English. Documents can open from a client-side URL hash (`#z=` or `#text=`). Mermaid diagrams are rendered on demand with zoom, pan, fullscreen, and SVG download.
 
-Live app: https://amiryxe.github.io/markdan/
+Live app: https://markdan.ir/
 Source: https://github.com/amiryxe/markdan
 
 ## Docs
 
-- [Full technical reference](https://amiryxe.github.io/markdan/llms-full.txt): Problem statement, bidi/RTL handling, tables, share links, Mermaid diagrams, Smart Prompt, MCP server, stack, fonts, themes, shortcuts, exports, and deployment
+- [Full technical reference](https://markdan.ir/llms-full.txt): Problem statement, bidi/RTL handling, tables, share links, Mermaid diagrams, Smart Prompt, MCP server, stack, fonts, themes, shortcuts, exports, and deployment
 - [README](https://github.com/amiryxe/markdan/blob/main/README.md): English and Persian overview, local development, and GitHub Pages
 - [MCP server](https://github.com/amiryxe/markdan/blob/main/mcp/README.md): Zero-dependency stdio server for `create_markdan_link`
-- [Sitemap](https://amiryxe.github.io/markdan/sitemap.xml): Canonical public URL
+- [Sitemap](https://markdan.ir/sitemap.xml): Canonical public URL
 
 ## App
 
-- [Markdan editor](https://amiryxe.github.io/markdan/): Browser Markdown editor with split view, preview, themes, local storage, and hash share links. It is an installable PWA and works offline after the first visit, including hash share links. Split mode can sync scroll. The overflow menu covers local file open and save, rich-text copy, PDF print, and Persian text polish. Settings can export and restore a JSON backup of every local document. Fenced `` ```mermaid `` blocks render as themed diagrams, lazy-loaded only when a document contains one, with viewer controls for zoom, pan, fullscreen, source toggle, and SVG download.
+- [Markdan editor](https://markdan.ir/): Browser Markdown editor with split view, preview, themes, local storage, and hash share links. It is an installable PWA and works offline after the first visit, including hash share links. Split mode can sync scroll. The overflow menu covers local file open and save, rich-text copy, PDF print, and Persian text polish. Settings can export and restore a JSON backup of every local document. Fenced `` ```mermaid `` blocks render as themed diagrams, lazy-loaded only when a document contains one, with viewer controls for zoom, pan, fullscreen, source toggle, and SVG download.

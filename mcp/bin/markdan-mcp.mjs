@@ -4,7 +4,7 @@ import { stdin, stdout } from 'node:process'
 
 const SERVER_NAME = 'markdan'
 const SERVER_VERSION = '1.0.0'
-const DEFAULT_BASE = 'https://amiryxe.github.io/markdan/'
+const DEFAULT_BASE = 'https://markdan.ir/'
 const SAFARI_SAFE_LENGTH = 80000
 const CHROME_SAFE_LENGTH = 2000000
 
@@ -18,7 +18,7 @@ const TOOL = {
       markdown: { type: 'string', description: 'Markdown document to open in Markdan.' },
       title: { type: 'string', description: 'Optional document title.' },
       dir: { type: 'string', enum: ['auto', 'rtl', 'ltr'], description: 'Optional document direction.' },
-      baseUrl: { type: 'string', description: 'Markdan app URL. Defaults to https://amiryxe.github.io/markdan/.' },
+      baseUrl: { type: 'string', description: 'Markdan app URL. Defaults to https://markdan.ir/.' },
     },
     required: ['markdown'],
   },

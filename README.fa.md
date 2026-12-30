@@ -10,9 +10,9 @@
 
 <div dir="rtl">
 
-**نشانی زنده:** [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/)  
+**نشانی زنده:** [https://markdan.ir/](https://markdan.ir/)  
 **مخزن:** [https://github.com/amiryxe/markdan](https://github.com/amiryxe/markdan)  
-**فهرست برای دستیارها:** [llms.txt](https://amiryxe.github.io/markdan/llms.txt) · [llms-full.txt](https://amiryxe.github.io/markdan/llms-full.txt)
+**فهرست برای دستیارها:** [llms.txt](https://markdan.ir/llms.txt) · [llms-full.txt](https://markdan.ir/llms-full.txt)
 
 مارکدان یک ویرایشگر مارک‌داون رایگان، سبک و آفلاین است؛ برای فارسی، عربی، انگلیسی و متنی که این زبان‌ها را با هم مخلوط می‌کند.
 
@@ -154,7 +154,7 @@ npm run preview
 
 ## انتشار روی GitHub Pages
 
-نسخهٔ منتشرشده اینجاست: [https://amiryxe.github.io/markdan/](https://amiryxe.github.io/markdan/).
+نسخهٔ منتشرشده اینجاست: [https://markdan.ir/](https://markdan.ir/).
 
 `vite.config.ts` از `base: './'` (یا `VITE_BASE_PATH`) استفاده می‌کند تا دارایی‌ها روی سایت پروژه درست بار شوند.
 
